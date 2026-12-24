@@ -50,11 +50,11 @@ class SuspiciousReviewWorkflowTests(unittest.TestCase):
         reviews = {
             'schema_version': 1, 'report_signature': review_signature(self.report),
             'groups': {'G012': {
-                'title': '超转后的续叫缺失', 'diagnosis': '2♥–3♣ 后停住',
+                'title': 'Missing continuation after superaccept', 'diagnosis': 'Stops after 2♥–3♣',
                 'kind': 'investigate', 'target_auction': '1N P 2H P 3C P',
                 'proposed_call': '',
-                'proposal': '先核对 Daqiush 超转约定，再补续叫。',
-                'basis': ['Daqiush: 雅可比超转'], 'decision': 'pending',
+                'proposal': 'Check the Daqiush superaccept agreement first, then add the continuation.',
+                'basis': ['Daqiush: Jacoby superaccept'], 'decision': 'pending',
                 'implementation': 'not_started', 'reviewer_note': '',
             }},
         }
@@ -63,7 +63,7 @@ class SuspiciousReviewWorkflowTests(unittest.TestCase):
         self.assertIn('id="review-proposal"', html)
         self.assertIn('id="review-export"', html)
         self.assertIn('id="review-import"', html)
-        self.assertIn('超转后的续叫缺失', html)
+        self.assertIn('Missing continuation after superaccept', html)
         self.assertNotIn('dds_tables', html)
 
     def test_rejects_review_for_another_report_or_unknown_group(self):

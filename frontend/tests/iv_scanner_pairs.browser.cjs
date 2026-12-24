@@ -57,7 +57,7 @@ async function setRange(page, label, value) {
     await expect(page.locator(".iv-case")).toHaveCount(5);
 
     // Overview lists every cell·process group, including clean ones.
-    await page.getByRole("button", { name: "Overview · 总览" }).click();
+    await page.getByRole("button", { name: "Process · Overview" }).click();
     await expect(page.locator(".iv-list-tools")).toContainText("all 11 cell·process groups · page 1/1");
     await expect(page.locator(".iv-case")).toHaveCount(11);
     await expect(page.locator(".iv-tag-clean").first()).toBeVisible();
@@ -106,20 +106,20 @@ async function setRange(page, label, value) {
     await expect(page.locator(".iv-ew-strip")).toHaveCount(0);
 
     // Threshold sliders reclassify the same report without refetching.
-    await setRange(page, "SET 宕 failure", 0.5);
+    await setRange(page, "SET failure", 0.5);
     await expect(page.locator(".iv-category-down strong")).toHaveText("3");
     await expect(page.locator(".iv-list-tools")).toContainText("6 findings · 7 N/S pairs");
     await page.getByRole("button", { name: "Reset" }).click();
     await expect(page.locator(".iv-category-down strong")).toHaveText("1");
     await expect(page.locator(".iv-list-tools")).toContainText("5 findings · 6 N/S pairs");
 
-    await setRange(page, "WRONG 错 success ratio", 0.9);
+    await setRange(page, "WRONG success ratio", 0.9);
     await expect(page.locator(".iv-category-wrong strong")).toHaveText("2");
     await expect(page.locator(".iv-list-tools")).toContainText("6 findings · 7 N/S pairs");
     await page.getByRole("button", { name: "Reset" }).click();
     await expect(page.locator(".iv-category-wrong strong")).toHaveText("1");
 
-    await setRange(page, "LOSE 丢 availability", 0.2);
+    await setRange(page, "LOSE availability", 0.2);
     await expect(page.locator(".iv-category-missed strong")).toHaveText("3");
     await expect(page.locator(".iv-list-tools")).toContainText("6 findings · 7 N/S pairs");
     await page.getByRole("button", { name: "Reset" }).click();
@@ -132,7 +132,7 @@ async function setRange(page, label, value) {
     await expect(page.locator(".iv-category-wrong strong")).toHaveText("1");
 
     // Numeric entry and the on-screen arrow buttons drive the same thresholds.
-    const setValue = page.getByLabel("SET 宕 failure value");
+    const setValue = page.getByLabel("SET failure value");
     await setValue.fill("50");
     await setValue.press("Enter");
     await expect(page.locator(".iv-category-down strong")).toHaveText("3");
@@ -141,16 +141,16 @@ async function setRange(page, label, value) {
 
     await expect(setValue).toHaveValue("60");
     for (let index = 0; index < 10; index += 1) {
-      await page.getByRole("button", { name: "Increase SET 宕 failure" }).click();
+      await page.getByRole("button", { name: "Increase SET failure" }).click();
     }
     await expect(setValue).toHaveValue("70");
     await expect(page.locator(".iv-category-down strong")).toHaveText("0");
-    await page.getByRole("button", { name: "Decrease SET 宕 failure" }).click();
+    await page.getByRole("button", { name: "Decrease SET failure" }).click();
     await expect(setValue).toHaveValue("69");
     await page.getByRole("button", { name: "Reset" }).click();
     await expect(setValue).toHaveValue("60");
 
-    const wrongValue = page.getByLabel("WRONG 错 success ratio value");
+    const wrongValue = page.getByLabel("WRONG success ratio value");
     await wrongValue.fill("0.90");
     await wrongValue.press("Enter");
     await expect(page.locator(".iv-category-wrong strong")).toHaveText("2");

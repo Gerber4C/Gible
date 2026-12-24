@@ -37,9 +37,9 @@ QUEEN_ASKS = {
     'S': {'1/4': '5D', '0/3': '5H'},
 }
 
-RELAY_AVAILABLE = '可用'
-RELAY_UNAVAILABLE = '不可用'
-RELAY_USUALLY_UNNECESSARY = '通常不必要'
+RELAY_AVAILABLE = 'available'
+RELAY_UNAVAILABLE = 'unavailable'
+RELAY_USUALLY_UNNECESSARY = 'usually unnecessary'
 
 
 @dataclass(frozen=True)

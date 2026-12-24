@@ -110,8 +110,8 @@ wrong_game_ratio = chosen_success / best_other_success
 
 Rules:
 
-1. **SET / 宕:** report when selected-contract failure rate is strictly greater than `0.60`, equivalently `chosen_success < 0.40`.
-2. **WRONG / 错:** report when `best_other_success > 0.40` and `wrong_game_ratio < 0.80`.
+1. **SET:** report when selected-contract failure rate is strictly greater than `0.60`, equivalently `chosen_success < 0.40`.
+2. **WRONG:** report when `best_other_success > 0.40` and `wrong_game_ratio < 0.80`.
 3. If `best_other_success <= 0.40`, suppress WRONG. A selected contract weak enough to satisfy the ratio in that situation is covered by SET under rule 1.
 4. If no other game has a positive success rate, the wrong-game ratio is `null` and WRONG is not reported.
 5. A selected game with 100% success produces a finite ratio and cannot trigger WRONG.
