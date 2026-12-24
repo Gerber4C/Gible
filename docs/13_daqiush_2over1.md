@@ -9,7 +9,8 @@ Initial scope is the uncontested 1NT family. Meow 2/1 remains a paused benchmark
 its conventions must not silently fill gaps in this profile.
 
 The owner explicitly requests clarification wherever the notes are ambiguous.
-This document preserves the original wording and separates explicit agreements
+This document translates the original wording, whose Chinese text is
+[preserved verbatim](originals/docs/13_daqiush_2over1.md), and separates explicit agreements
 from questions. No pending definition below is an executable default. Source
 notation omits opponent passes; executable auction paths will include them.
 
@@ -144,7 +145,7 @@ must remain distinct from 4NT following Stayman and from 4NT in the 3C inquiry.
 ## 2. Terminology
 
 The shared [bidding terminology glossary](14_bidding_terminology.md) records the
-owner's definition of "有大牌": Q or higher. A jack's HCP value does not make it
+owner's definition of "has an honor" (有大牌): Q or higher. A jack's HCP value does not make it
 qualify for that phrase. The owner has confirmed K-R for 14+/17− and softness;
 the initial opening cutoffs and fit-sensitive absolute-maximum test are now
 implemented as described below.
@@ -478,8 +479,8 @@ cutoffs above are now executable. The action for B/D is resolved: no 1NT.
 - 2S shows four spades and denies four hearts.
 - The owner explicitly allows `1NT–2C–2D–2H/S–Pass` and
   `1NT–2C–2H–2S–Pass` (opponent passes omitted).
-- Garbage Stayman is outside this scope. The owner's literal exclusion was
-  `不考虑1NT-2H/2S-P，因为那是垃圾斯台曼，不是邀请实力的斯台曼`.
+- Garbage Stayman is outside this scope. The owner's exclusion, translated literally, was
+  `do not consider 1NT-2H/2S-P, because that is garbage Stayman, not invitational-strength Stayman`.
   Confirm whether the omitted 2C in that exclusion is shorthand before using it
   as an executable path. Do not treat the permitted *responder rebid* exits above
   as permission to pass any opener reply. Required lengths and the opener's
@@ -528,9 +529,9 @@ are pending. Ask in small batches; questions do not authorize guesses.
 | Q05 | After Stayman then 3m, give the complete natural/artificial support matrix and lengths/force status. The notes explicitly classify `2M–3C–3D`, `2H–3D–3H`, and majors after `2D` as non-natural; confirm what support each promises and the 3S-before-support priority after 2H. |
 | Q06 | The exactly-five-card transfer condition, absolute-maximum evaluator, four-card support, doubleton superaccept table and `3M` 4333 superaccept are implemented above. After an ordinary transfer acceptance, a jump new suit is recorded as a singleton/void slam splinter; its legal branches and adjusted-point response boundaries are in the [slam notes](15_daqiush_slam.md). Retransfer and other strength-dependent continuations still need definition. After any superaccept a slam-interest responder bids 4NT immediately, so the prior superaccept cue/splinter branch does not apply there. |
 | Q07 | After ordinary major transfer acceptance then 3m, what strengths/lengths apply? Resolve the owner's `[?]` on opener 4m making every responder call a cue bid, including 4M. Define opener's three-level support cues and responder's lowest natural M precisely. |
-| Q08 | For minor transfers, define non-minimum and "有大牌非单张大牌" (which suit, what holding and length). Expand normal +2 and superaccept +1 into exact auctions. Who bids `3NT企图摸局`, and at which node do the following 3M bids occur? A literal 3M after an already bid 3NT is illegal; branch ordering must be clarified. Define stopper-showing versus advance cue bids, serious 3NT, 4m invitations, and 6-4 om rebids. |
+| Q08 | For minor transfers, define non-minimum and "has an honor, but not a singleton honor" (which suit, what holding and length). Expand normal +2 and superaccept +1 into exact auctions. Who bids `3NT trying for game` (3NT企图摸局), and at which node do the following 3M bids occur? A literal 3M after an already bid 3NT is illegal; branch ordering must be clarified. Define stopper-showing versus advance cue bids, serious 3NT, 4m invitations, and 6-4 om rebids. |
 | Q09 | In `3C–3D`, the good 5422 hand that bids 4NT has 14–15 raw HCP and seeks a minor slam through simulation, not 6NT by combined HCP. The first simulated policy compares both minors at levels five and six. A 3-3 minor opener now bids 5NT; responder names the five-card minor at the six level (or 6NT without one). |
-| Q10 | After the 3D minor two-suiter, does 3H/3S show the bid major's stopper and ask for the other? What exact holding/length qualifies as `QT以上`? Confirm the referenced three opener calls and the meaning/forcing status of responder 4NT with no stopper. |
+| Q10 | After the 3D minor two-suiter, does 3H/3S show the bid major's stopper and ask for the other? What exact holding/length qualifies as `QT or better`? Confirm the referenced three opener calls and the meaning/forcing status of responder 4NT with no stopper. |
 | Q11 | For 3H/3S minor invitations, define strength/shape eligibility, the desired continuations, and what happens when multiple inviting routes apply. |
 | Q12 | Opener's +1/+2 declarer choice uses the confirmed unprotected K/Q count. Classified game-only Texas has a saved signoff plan; the 17+ HCP 6-3-2-2 Texas class has a saved keycard-to-slam plan. Texas-versus-Jacoby choice when slam depends on opener's exact values still needs sampled-deal evaluation; K–R game strength alone does not settle it. |
 | Q13 | For 4H/4S, which minor holdings correspond to each call, how is approximately 8 HCP interpreted, and what counts as "all controls"? Provide candidate meanings and permissible answers to 4NT; simulation can compare defined choices but must not invent their agreements. |
@@ -555,27 +556,29 @@ are pending. Ask in small batches; questions do not authorize guesses.
    a conventional bid means. The website's supported 1NT training paths must now
    include their slam continuations; do not declare them complete at game level.
 
-## 6. Original owner notes — preserved verbatim
+## 6. Original owner notes — English translation
 
-The text below is the original source record, before clarifications. In particular,
-its `4S=S` was subsequently deleted and its five-level answers after 5NT corrected
-to six-level answers in section 3. Ambiguous wording and `[?]` markers are retained
-intentionally; confirmed clarifications override this historical transcription.
+The text below translates the original source record, before clarifications. In
+particular, its `4S=S` was subsequently deleted and its five-level answers after 5NT
+corrected to six-level answers in section 3. Ambiguous wording and `[?]` markers are
+carried over intentionally; confirmed clarifications override this historical record.
+The [Chinese original](originals/docs/13_daqiush_2over1.md) decides any question about
+the owner's exact wording.
 
 ```text
-1NT开叫无干扰叫牌如下：（遇有歧义的问我，不要猜）
-1NT开叫及后续：
-通常不会是5M4m，14点5332好套无废点则可开叫1NT。14+~17-的5M332通常开叫1NT，除非好套+硬点。
-2C斯台曼：满贯兴趣实力不保证高花（可能是5m332），逼局实力保证高花，邀请实力不保证高花，问出高花后3oM配合带单缺满贯兴趣（3NT问单缺，S将牌3S反邀），4D配合无单缺满贯兴趣，4C=低花斯台曼（4D=C，4H=D，4S=S，4NT=没有低花）；无论回答什么，应叫人3m出套，同伴可继续自然出套、“不应”为自然的即为支持同伴（-2M-3C-3D；-2H-3D-3H即为不应为自然【注记：前者因为HS都是自然，必须保留最不重要的D为非自然；后者因为44高花比5张H重要。叫过2D再叫3M都是非自然，因为否认了高花】），且-2H-3m后续支持同伴的优先级低于再出3S。
-2D2H雅各比：绝对高限超转时选择双张叫（2NT代表[M-1]为双张；任意超转后应叫人扣叫为斯普林特，3M-1为重转移[止叫或准备扣叫大牌控制]）、3M表示绝对高限4M333。1NT-(2M-1)-2M-3m后，开叫人3阶均为扣叫支持m，后续如果开叫人4m则应叫人全是扣叫（即使叫4M）【？】，开叫人3阶扣叫则应叫人最低阶M自然。
-2S/2NT=C/D（保6；开叫人+2普通接受转移、+1超转【非低限有大牌非单张大牌——所有叫牌时说有大牌是指Q以上，你可以设置一个叫牌术语字典】、3NT企图摸局-此后：3M为提前扣叫、但对超转还可能为显示止张；3NT对普通接受转移为严肃性[全体系唯一一个低花严肃性3NT]、对超转为高花止张齐全愿打，4m为邀请5m；平再叫om为自然64两套，4m为邀请5m）
-3C=5张高花问叫，逼局（开叫人无5张高花答3D，然后应叫人3~1-5~4答自己单缺高花，5422好牌叫4NT）
-3D=55低花逼局（开叫人3H3S=对止张，要求同伴另一门QT以上时选择3NT；开叫人选择这三个叫品后，应叫人4C/D为额外长度满贯兴趣、4H/S为无额外长度出单缺满贯兴趣，4NT为无止张）
-3H3S=55低花邀请（所叫单缺）
-4C/4D=南非德克萨斯，H/S套6+，想打4M或6M，同伴+1级不想做庄，+2级想
-4H/4S=低花型牌满贯邀请，约为8点、8张/74，同伴全控制时有满贯（4NT问叫，具体请模拟）
-4NT=65低花选局/55低花逼贯，请同伴出更好的低花
-(2C-2D-4NT)/5NT后续使用5C等待和答A（5D~5S=14、03、2）【注记：这本质是邀请满贯/大满贯，低限不接受（对4NT不叫，对5NT叫6NT），只有高限能答A；5C等待表示还不想打NT，考虑有将（具体请模拟）】
+Uncontested bidding after a 1NT opening is as follows: (where anything is ambiguous, ask me; do not guess)
+1NT opening and continuations:
+Usually not 5M4m; a 14-point 5332 with a good suit and no wasted points may open 1NT. A 5M332 of 14+~17- usually opens 1NT, unless it has a good suit + hard values.
+2C Stayman: slam-interest strength does not guarantee a major (may be 5m332), game-forcing strength guarantees a major, invitational strength does not guarantee a major. After a major is found, 3oM = fit with a singleton/void and slam interest (3NT asks the shortage; with S trumps, 3S counter-invites), 4D = fit without a singleton/void and slam interest, 4C = minor Stayman (4D=C, 4H=D, 4S=S, 4NT = no minor). Whatever the answer, responder's 3m shows a suit; partner may go on showing suits naturally, and where "not supporting" is natural, the other call supports partner (-2M-3C-3D; -2H-3D-3H is the case where not supporting is natural [Note: in the former, H and S are both natural, so the least important suit, D, must be kept as non-natural; in the latter, because a 44 major fit matters more than 5 cards in H. After 2D has been bid, any later 3M is non-natural, because a major has been denied]), and after -2H-3m, supporting partner has lower priority than bidding 3S next.
+2D/2H Jacoby: with an absolute maximum, superaccept by bidding the doubleton (2NT represents a doubleton in [M-1]; after any superaccept, responder's cue-bid is a splinter, and 3M-1 is a retransfer [to sign off, or preparing to cue-bid an honor control]); 3M shows an absolute maximum with 4M333. After 1NT-(2M-1)-2M-3m, all of opener's three-level bids are cue-bids supporting m; if opener then bids 4m, all of responder's bids are cue-bids (even 4M) [?]; if opener cue-bids at the three level, responder's M at the lowest level is natural.
+2S/2NT=C/D (guarantees 6; opener's +2 is an ordinary transfer accept, +1 a superaccept [non-minimum with an honor, but not a singleton honor — in all bidding discussions "has an honor" means Q or higher; you may set up a glossary of bidding terms], 3NT trying for game - thereafter: 3M is an advance cue-bid, but over a superaccept may also be showing a stopper; 3NT is serious over an ordinary transfer accept [the only serious minor-suit 3NT in the whole system], and over a superaccept shows all major stoppers and willingness to play there; 4m invites 5m; an ordinary accept followed by om is a natural 64 two-suiter; 4m invites 5m)
+3C = asks for a 5-card major, game forcing (opener without a 5-card major answers 3D, then responder with 3~1-5~4 shows their own short major; a good 5422 hand bids 4NT)
+3D = 55 minors, game forcing (opener's 3H/3S = a stopper in that suit, asking partner to choose 3NT with QT or better in the other; after opener chooses among these three calls, responder's 4C/D shows extra length and slam interest, 4H/S shows shortage and slam interest without extra length, 4NT shows no stopper)
+3H/3S = 55 minors, invitational (shortage in the suit bid)
+4C/4D = South African Texas, 6+ card H/S suit, wants to play 4M or 6M; partner's +1 step does not want to be declarer, +2 steps does
+4H/4S = slam invitation on a distributional minor hand, about 8 points, 8 cards/74; there is slam when partner has all controls (4NT asks; please simulate the specifics)
+4NT = 65 minors choice of game / 55 minors slam force; asks partner to bid their better minor
+(2C-2D-4NT)/5NT: continuations use 5C as waiting, plus ace answers (5D~5S = 14, 03, 2) [Note: this is in essence an invitation to a small/grand slam; a minimum does not accept (passes 4NT, bids 6NT over 5NT), and only a maximum may answer aces; 5C waiting says not yet wanting to play NT and considering a trump contract (please simulate the specifics)]
 ```
 
 ## Implemented 1NT–3C continuations

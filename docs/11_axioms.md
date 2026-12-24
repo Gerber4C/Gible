@@ -1,25 +1,28 @@
-# Axiom 公理层
+# Axiom Layer
 
-项目级模拟资格线：小满贯完成率至少 50%，大满贯至少 2/3。这是判断是否
-可以继续冲贯的最低线；各体系仍可加入更严格的控制和期望分条件。
-示量 5NT 邀请的是 7NT，不是 6NT。建议止叫表示对所示套不配合时，
-不得将它推断为叫牌人处于点力低限。
+> English translation. The Chinese original is preserved unchanged in
+> [originals/docs/11_axioms.md](originals/docs/11_axioms.md).
 
-公理先于 Policy 筛选候选，并在 Policy 返回后复查。普通候选、体系默认叫品、引擎兜底均受约束。无合规候选时返回 `call: null`，不伪造 Pass。
+Project-wide simulation qualifying line: a small slam needs a completion rate of at least 50%, a grand slam at least 2/3. This is the minimum line for judging whether
+slam may still be pursued; each system may add stricter control and expected-score conditions.
+A quantitative 5NT invites 7NT, not 6NT. When a suggested signoff shows a misfit for the suit shown,
+it must not be read as evidence that the bidder is at the bottom of their point range.
 
-## 叫品标志
+Axioms filter candidates before Policy and check again after Policy returns. Ordinary candidates, system default calls and engine fallbacks are all constrained. When there is no compliant candidate, the engine returns `call: null` and does not fabricate a Pass.
 
-BSL 中通过 `call.meaning.axiom_tags` 声明，取值为：
+## Call tags
 
-`forcing`, `game_forcing`, `invite`, `invite_plus`, `invite_minus`, `accept`, `reject`, `signoff`。
+Declared in BSL through `call.meaning.axiom_tags`. Allowed values:
 
-这些标志**可选**，表示某一口叫品确实承担了对应含义；公理不要求每一口
-都贴邀请、逼局、止叫等标签。例如普通第一口开叫无需贴这些标签，雅可比
-转移也不必为了通过实力检查而假称邀请。未标记的非 Pass 中间叫品可按体系
-定义继续拍卖；一旦体系明确赋予标签，公理就验证其含义与当前义务是否
-相容。未标记本身不使叫品成为逼叫，也不替体系补写后续。
+`forcing`, `game_forcing`, `invite`, `invite_plus`, `invite_minus`, `accept`, `reject`, `signoff`.
 
-同时兼容既有 `call_act_types` 中的 `forcing`、`game_forcing`、`invitation`、`invitational`、`signoff`；`final_placement` 视为止叫。两种表达共同形成语义，不用动作名称猜测接受或拒绝。
+These tags are **optional**. They state that a call really does carry the corresponding meaning; the axioms do not require every call
+to be labelled invitational, game forcing, signoff and so on. An ordinary opening bid, for example, needs none of these tags, and a Jacoby
+transfer need not pretend to be an invitation to pass the strength check. An untagged intermediate call other than Pass may continue the auction as the system
+defines; once the system explicitly assigns a tag, the axioms verify that its meaning is compatible with the current
+obligations. Being untagged does not itself make a call forcing, nor does it write continuations on the system's behalf.
+
+The existing `call_act_types` values `forcing`, `game_forcing`, `invitation`, `invitational` and `signoff` are also supported; `final_placement` is treated as a signoff. The two forms of expression together make up the semantics; acceptance or rejection is never guessed from an action name.
 
 ```python
 call.meaning.axiom_tags = ['accept', 'signoff']
@@ -27,151 +30,151 @@ call.meaning.nature = ['natural']
 call.meaning.hcp_range = [12, 14]
 ```
 
-Pass 带逼叫、逼局、邀请相关标志时，必须满足右手敌方刚作出非 Pass 叫品这一前提。敌方 Pass 后的这种定义会报 `PASS_SEMANTICS`。精确进程可以在加载时检查；通配进程在候选生效时检查。
+A Pass tagged as forcing, game forcing or invitational requires that the right-hand opponent has just made a call other than Pass. Such a definition after an opponent's Pass reports `PASS_SEMANTICS`. Exact auctions can be checked at load time; wildcard auctions are checked when the candidate becomes active.
 
-## 已实现的六项公理
+## The six implemented axioms
 
-1. **逼叫**：同伴上一轮的逼叫义务尚未履行、右敌 Pass 时，不能 Pass。右敌非 Pass 时重新解释当前义务，允许有含义的 Pass。历史回放会保留这种 Pass 的含义、行动方、位置及效果。
-2. **逼局**：本方逼局持续至本方达到自然成局定约，或满足明确的 4m 例外。敌方成局、人工 3NT 均不解除本方义务。Pass 若使敌方再 Pass 后同伴没有发言机会，则被禁止；非 Pass 的局下终结候选也被排除。
-3. **进局**：自己 HCP 加同伴公开保证的下限达到门槛时，终结性 Pass 或明确止于局下的叫品被排除；自然成局、逼叫/询问/满贯探索，以及未作强度承诺的非 Pass 中间叫品可继续。中间叫品不能仅凭这一许可声称自己逼叫。
-4. **邀请**：保证实力距门槛差 1–2 点，且同伴上限能够补足时，明确标为邀请的叫品可发起邀请；未作强度承诺的中间叫品不因此被拒绝。回答同伴的邀请/邀请+仍是明确义务：按自己已表示的范围判断，宽度 1 取上限；宽度 2 取好的中间值或上限；宽度至少 3 取下限+2 以上。答叫须有接受或拒绝的相应含义；接受不得止于局下，公开接受建立后续进局承诺。
-5. **止叫**：自己 HCP 加同伴上限仍不够局时，明确标为邀请的叫品会被拒绝；邀请−、止叫或未作强度承诺的非 Pass 中间叫品可继续。若体系叫品声明可检验的替代点力证据（当前为 K–R 加所采用的同伴最低值），且确实达到该花色的成局门槛，公理也允许其逼局路线；这用于 6–5 等畸形牌，不把原始 HCP 止叫判断误当成绝对结论。已有应答义务先被处理，止叫不能覆盖逼叫/逼局。未触发邀请不等于必然不够局。
-6. **点力质量**：采用下述 K–R 算法，质量影响宽度 2 时的中间值判断，不直接加到 HCP 上。
+1. **Forcing**: when the forcing obligation from partner's last turn has not yet been met and the right-hand opponent passes, you may not Pass. When the right-hand opponent does not pass, the current obligation is reinterpreted and a meaningful Pass is allowed. Historical replay retains the meaning, actor, position and effects of such a Pass.
+2. **Game forcing**: our side's game force lasts until our side reaches a natural game contract or meets an explicit 4m exception. Neither an opponents' game nor an artificial 3NT releases our obligation. A Pass is prohibited if, after a further opponent Pass, partner would have no chance to speak; non-Pass candidates that end the auction below game are also excluded.
+3. **Reaching game**: when your own HCP plus the lower bound partner has publicly promised reaches the threshold, a terminating Pass or a call that explicitly stops below game is excluded; natural games, forcing/asking/slam-exploring calls, and non-Pass intermediate calls that make no strength commitment may continue. An intermediate call may not claim to be forcing merely on the strength of this permission.
+4. **Invitation**: when guaranteed strength is 1–2 points short of the threshold and partner's upper bound can make up the difference, a call explicitly tagged as an invitation may initiate one; intermediate calls that make no strength commitment are not rejected for that reason. Answering partner's invitation/invitation-plus remains an explicit obligation: judge by the range you have already shown. With a width of 1, accept at the upper bound; with a width of 2, accept with a good middle value or the upper bound; with a width of at least 3, accept from lower bound +2 upward. The answer must carry the corresponding accept or reject meaning; an acceptance may not stop below game, and a public acceptance establishes a commitment to reach game later.
+5. **Signoff**: when your own HCP plus partner's upper bound still falls short of game, a call explicitly tagged as an invitation is rejected; invitation-minus, signoff, or non-Pass intermediate calls that make no strength commitment may continue. If a system call declares verifiable alternative strength evidence (currently K–R plus the adopted partner minimum) and really does reach the game threshold for that suit, the axiom also allows its game-forcing route; this is for freak hands such as 6–5, so that the raw-HCP signoff judgement is not mistaken for an absolute conclusion. Existing obligations to answer are handled first; a signoff cannot override forcing/game forcing. Not triggering an invitation does not mean the hand is necessarily short of game.
+6. **Point quality**: uses the K–R algorithm described below. Quality affects the judgement of the middle value when the width is 2, and is not added directly to HCP.
 
-同伴待应答邀请优先于新邀请发起。询问/接力应答不被通用的进局、邀请或止叫分类替换。邀请到满贯暂不使用进局邀请公式。
+A pending answer to partner's invitation takes priority over initiating a new invitation. Answers to asks/relays are not replaced by the generic game, invitation or signoff classification. Invitations to slam do not use the game-invitation formula for now.
 
-## 拟增第七项：定将公理
+## Proposed seventh: the trump-agreement axiom
 
-定将适合与前六项并列，但其通用部分是**公开状态及转移顺序**，
-而不是把某个叫品的含义强加给所有体系。状态分为：
+Trump agreement belongs alongside the first six, but its generic part is the **public state and the order of its transitions**,
+not the imposition of a particular call's meaning on every system. The states are:
 
-- **未定将**：没有待确认或已确认的将牌。
-- **准定将**：公开记录待确认花色及建立它的叫品；等待同伴的下一口。
-- **定将**：公开记录已确认的唯一将牌。
+- **Unset**: no trump suit is awaiting confirmation or has been confirmed.
+- **Provisional**: publicly records the suit awaiting confirmation and the call that established it; waits for partner's next call.
+- **Agreed**: publicly records the single confirmed trump suit.
 
-定将记录的是后续问叫、扣叫等约定所参照的花色，**不是最终定约必须选择
-该花色**。本方可以在低花定将后选择 3NT，或继续自然寻找高花；除非体系
-明确给出改变定将状态的叫品，这些探索本身不清除已定的低花。体系中已无
-满贯可能的进程，Daqiush 暂不要求推导定将状态；是否仍有满贯可能应按
-公开叫牌含义判断，不读取两手实际牌张来回填状态。
+Trump agreement records the suit that later conventions such as asks and cue-bids refer to; it does **not mean the final contract must be in
+that suit**. After agreeing a minor, our side may choose 3NT or continue a natural search for a major; unless the system
+explicitly provides a call that changes the agreement state, such exploration does not by itself clear the agreed minor. For auctions in which slam is no
+longer possible, Daqiush does not require the agreement state to be derived for now; whether slam is still possible is judged
+from the public meanings of the calls, never by reading the actual cards of the two hands to backfill the state.
 
-**收束与定将分开处理**：只有体系没有可用的后续叫品、需要一步选择最终
-定约时，才把已定将花色作为收束决策的依据。最终定约可以是该花色，
-也可以是 NT；定将状态本身不授权提前结束探索，不自动生成该花色的
-最低合法叫品。收束候选仍须符合其他公理及该进程的体系约定。
-Daqiush 的收束花色／NT 及阶数交由发牌模拟比较；模拟尚不可用时，
-缺少后续规则就明确阻塞，不以“最低合法定将花色”代替最终定约。
+**Closing out and trump agreement are handled separately**: only when the system has no available continuation and the final contract must be chosen in one step
+is the agreed suit used as a basis for the closing decision. The final contract may be in that suit
+or in NT; the agreement state does not itself authorise ending exploration early, nor does it automatically generate the
+lowest legal call in that suit. Closing candidates must still satisfy the other axioms and the system's agreements for that auction.
+For Daqiush, the closing suit/NT and level are left to deal-simulation comparison; while simulation is unavailable,
+a missing continuation rule blocks explicitly rather than substituting "the lowest legal bid in the agreed suit" for the final contract.
 
-在准定将状态，同伴下一口若被体系明示为“维持准定将”，状态继续；
-若明示为“推翻”，执行该叫品声明的新状态（可由体系指定为未定将、
-另一花色的准定将或定将）；否则**默认滑入定将**。
-判读这同一口的含义时，已经按定将状态处理——例如该体系赋予定将
-状态的 4NT／四阶新花权限立即适用。必须先识别叫品自身是否明示
-“维持／推翻”，再作默认定将与叫品解释；一个明示推翻的 4NT 不能
-先被误读成问 A。无敌方干扰时，若同伴下一口为 Pass，拍卖结束，
-不再产生需要解释的后续叫品。若敌方插叫后同伴 Pass，且体系没有
-将该 Pass 明示为维持或推翻，仍按默认规则由准定将转为定将；
-此时拍卖未必结束，后续叫品按定将权限解释。
+In the provisional state, if the system explicitly marks partner's next call as "keeps provisional", the state continues;
+if it is explicitly marked "overrides", the new state declared by that call is applied (the system may specify unset,
+provisional in another suit, or agreed); otherwise the state **slides into agreed by default**.
+When the meaning of that same call is interpreted, the agreed state is already in force. For example, any 4NT / four-level new-suit privileges the system grants
+in the agreed state apply immediately. The engine must first identify whether the call itself explicitly
+"keeps/overrides", and only then apply the default agreement and interpret the call; a 4NT that explicitly overrides must not
+first be misread as an ace ask. With no opposing interference, if partner's next call is Pass, the auction ends
+and there is no later call to interpret. If partner passes after an opponent's overcall and the system has not
+explicitly marked that Pass as keeping or overriding, the default rule still moves provisional to agreed;
+the auction is not necessarily over at that point, and later calls are interpreted with agreed-trump privileges.
 
-进入定将后获得哪些叫牌权限，**由体系自行定义**。Daqiush 暂定
-4NT 为问该将牌的 A，四阶新花色原则上为扣叫；体系明示的自然叫品
-例外优先，不能只凭“已定将＋新花色”覆盖它。其他体系不自动继承
-这两条。
-体系须明确标记建立准定将／定将、维持和推翻的叫品，并声明定将后
-的含义及例外；Policy 不能临时改写这些语义。公理负责转移、判读
-先后顺序和语义一致性，不凭叫品外观或真实同伴手牌推断将牌，也不
-替体系创造候选叫品。
+Which bidding privileges are gained on entering the agreed state is **defined by the system itself**. Daqiush provisionally sets
+4NT as asking for aces with that trump suit, and four-level new suits as cue-bids in principle; explicit natural-call
+exceptions in the system take precedence and cannot be overridden merely on the basis of "trumps agreed + new suit". Other systems do not automatically inherit
+these two rules.
+The system must explicitly mark the calls that establish provisional/agreed trumps, keep them or override them, and declare the meanings and exceptions
+after agreement; Policy may not rewrite these semantics on the fly. The axiom is responsible for transitions, order of interpretation
+and semantic consistency. It does not infer trumps from the appearance of a call or partner's real hand, and does not
+create candidate calls on the system's behalf.
 
-现有引擎已有公开 `agreed_suit` 状态供前六项公理读取；三态记录与
-三态与默认转移已由 `trump_state` 实现，Daqiush 只声明了部分已确认的进程；
-完整的体系语义一致性检查仍需继续补齐。
+The existing engine already has a public `agreed_suit` state read by the first six axioms; recording of the three states
+and the default transition are implemented by `trump_state`, but Daqiush has declared only some of the confirmed auctions;
+full semantic-consistency checking of the system still needs to be completed.
 
-Daqiush 雅各比单跳斯普林特的六条路径已按明确约定直接写入
-`agreed_suit`，并让后续 4NT 读取同一门高花。这是“直接定将”的
-局部实例；准定将的体系叫品仍待列出。Daqiush 哪些
-具体叫品建立准定将，等待体系作者后续列出。
+The six Daqiush Jacoby single-jump splinter paths already write
+`agreed_suit` directly under explicit agreements, and the later 4NT reads the same major. This is a local instance of
+"direct agreement"; the system calls that create a provisional state are still to be listed. Which specific Daqiush
+calls establish provisional trumps awaits a later list from the system author.
 
-## 第八项：目的公理
+## Eighth: the purpose axiom
 
-叫出一口牌时，发起人应记录**私人目的**和可预见的同伴答叫分支；
-同伴正常答叫后按已记录的分支执行，不能在那一刻重新用 Policy
-选择不同目标。目的属于发起叫牌的座位，不成为同伴公开承诺的一部分；
-只有选中发起叫品时才写入该座位的 `private_memory.purposes`，
-并记录叫品位置、目标将牌及必要的私人牌情。历史公开回放不凭实际同伴手牌
-反推出发起人的目的。敌方在目的发起后作出非 Pass 叫品时，原目的标为
-`disrupted`，交回体系处理竞争叫牌；没有竞争规则时明确阻塞。
+When making a call, the initiator should record a **private purpose** and the foreseeable branches of partner's answers;
+after partner answers normally, the recorded branch is executed, and Policy may not be used again at that moment to
+choose a different goal. The purpose belongs to the seat that initiated the call and does not become part of partner's public commitments;
+it is written to that seat's `private_memory.purposes` only when the initiating call is selected,
+recording the position of the call, the target trump suit and any necessary private hand facts. Public historical replay does not
+infer the initiator's purpose from partner's actual hand. If an opponent makes a call other than Pass after the purpose was initiated, the original purpose is marked
+`disrupted` and handed back to the system for competitive bidding; if there is no competitive rule, the auction blocks explicitly.
 
-首批可执行分支：
+First executable branches:
 
-- Daqiush 南非德克萨斯若在发起时已选定“只打 4M”：开叫人直接叫
-  4M，应叫人 Pass；开叫人叫 4M−1，应叫人叫 4M 止叫。这个目的的
-  K–R 选路边界已采用体系作者确认的可调初值和正反牌例，不能把
-  “均型 6NT 的合计 33 原始 HCP”套用于高花满贯。已分类的 17+ HCP
-  6-3-2-2 手牌改走“关键张足够就冲满贯”的路线，发起时不存游戏止叫
-  计划，并在任一 Texas 答叫后直接问关键张。其他尚未分类的 Texas
-  后续保持阻塞。
-- 仅当 4NT **是以定将花色问关键张**、且实际被发起人选中时，
-  且叫品意义明确指定将牌时，自动记录问叫目的。普通 1430 答叫按公开意义与发起人自己的五关键张
-  数合并：缺至少两张则尝试五阶将牌止叫；不缺关键张则冲六阶；缺一张
-  时还需将牌 Q。若 Q 未明而五阶将牌以下仍能询问，则须使用体系定义的
-  问 Q 续叫（当前尚未定义，明确阻塞）；若空间不足，按作者规则假定
-  不缺 Q 冲六阶。答叫计数无法消歧、止叫不合法或缺少公开答叫意义时
-  均阻塞。示量邀请、低花选局等其他 4NT 不建立这个目的。
+- If Daqiush South African Texas was chosen at initiation as "play 4M only": when opener bids
+  4M directly, responder passes; when opener bids 4M−1, responder signs off in 4M. The K–R
+  route boundary for this purpose uses the adjustable initial values and positive/negative example hands confirmed by the system author; the
+  "33 combined raw HCP for a balanced 6NT" must not be applied to major-suit slams. Hands already classified as 17+ HCP
+  6-3-2-2 instead take the "bid slam if there are enough keycards" route: no game-signoff plan is stored at initiation,
+  and keycards are asked for directly after either Texas answer. Other Texas continuations not yet classified
+  remain blocked.
+- Only when 4NT **asks for keycards in the agreed suit** and is actually selected by the initiator,
+  and the call's meaning explicitly specifies the trump suit, is the asking purpose recorded automatically. Ordinary 1430 answers are combined by public meaning with the initiator's own five-keycard
+  count: missing at least two, try to sign off in five of the trump suit; missing none, bid six; missing one,
+  the trump Q is also required. If the Q is unknown and can still be asked for below five of the trump suit, the system-defined
+  Q-asking continuation must be used (currently undefined, so it blocks explicitly); if there is not enough room, assume by the author's rule that
+  the Q is not missing and bid six. If the answer count cannot be disambiguated, the signoff is illegal, or the answer has no public meaning,
+  the auction blocks. Quantitative invitations, minor choice-of-game and other 4NT bids do not create this purpose.
 
-目的公理产生的确定续叫仍须通过叫品合法性及其他公理检查；
-执行后将目的标为 `completed`。目前不对未实现的满贯模拟伪造
-“只打 4M／只要关键张合适就冲 6M”的选路结果。
-体系若在一口自然定约叫品上同时标记 `final_placement` 与
-`purpose_completed: true`，则下一次轮到同伴、右敌 Pass 且该定约仍为
-本方最后定约时，目的公理自动产生 Pass。它仍要通过逼叫、逼局和进局
-检查；敌方改叫后不自动 Pass。只有已明示完成目的的叫品才享有此收尾，
-不能因叫到 3NT 或 5m 就推断所有进程都应停叫。体系无需在每条此类
-进程后重复编写一个 Pass 叫品。
-静态的私人计划会在加载体系时检查类型、将牌和叫品格式；不完整定义返回
-`INVALID_PURPOSE`，不等到牌桌上才发生程序异常。旧体系若未在问叫意义中
-明确指定将牌，仍沿用其既有续叫，不擅自推断一个新的私人目的。
+The definite continuation produced by the purpose axiom must still pass call-legality and the other axiom checks;
+after execution the purpose is marked `completed`. Route choices of the kind "play 4M only / bid 6M as long as the keycards are suitable"
+are not currently fabricated for slam simulation that has not been implemented.
+If the system marks a natural contract call with both `final_placement` and
+`purpose_completed: true`, then the next time it is partner's turn, the right-hand opponent has passed and that contract is still
+our side's last contract, the purpose axiom automatically produces Pass. It must still pass the forcing, game-forcing and reaching-game
+checks; after an opponent bids on there is no automatic Pass. Only calls that explicitly declare the purpose completed get this ending;
+it must not be inferred that every auction should stop merely because it reached 3NT or 5m. The system need not write a separate Pass call
+after each auction of this kind.
+Static private plans have their type, trump suit and call format checked when the system is loaded; an incomplete definition returns
+`INVALID_PURPOSE` rather than raising a program exception at the table. If an older system does not explicitly specify the trump suit in the asking call's meaning,
+its existing continuations are kept and no new private purpose is inferred.
 
-## 实力与质量的口径
+## Conventions for strength and quality
 
-当前实力范围统一使用 **HCP**。公开含义支持 `hcp_range`、`hcp_min`、`hcp_max`；公开状态效果支持 `opener.hcp`、`responder.hcp`、`actor.hcp`、`partner.hcp` 或座位 `.hcp` 的 `min_value`/`max_value`/`value`。
+Current strength ranges uniformly use **HCP**. Public meanings support `hcp_range`, `hcp_min` and `hcp_max`; public state effects support `min_value`/`max_value`/`value` on `opener.hcp`, `responder.hcp`, `actor.hcp`, `partner.hcp` or a seat's `.hcp`.
 
-按行动方及一方内的开叫/应叫角色收集并取交集，保留来源。私有状态、另一方的范围不参与判断。公理不读取模拟器提供的真实同伴手牌。范围矛盾会报错；邀请应答缺少上下限或只有精确值时，明确报覆盖不足，不捏造范围。
+Ranges are collected by acting side and by the opener/responder role within a side, then intersected, with their sources retained. Private state and the other side's ranges take no part in the judgement. The axioms do not read partner's real hand as supplied by the simulator. Contradictory ranges raise an error; when an invitation answer lacks an upper or lower bound or has only an exact value, insufficient coverage is reported explicitly and no range is invented.
 
-K–R 使用 Richard Pavlicek 发布的 [26 步算法](https://rpbridge.net/8j19.htm)，来自用户指定的 [Point Count Methods](https://rpbridge.net/ac01.htm)。逐花色保存计算依据，内部按 1/20 点精度计算，原始结果为 `kr_points`。
+K–R uses the [26-step algorithm](https://rpbridge.net/8j19.htm) published by Richard Pavlicek, from the user-specified [Point Count Methods](https://rpbridge.net/ac01.htm). The basis of the calculation is saved suit by suit, computed internally to a precision of 1/20 point; the raw result is `kr_points`.
 
-**项目采用的好坏分类**：`K–R − HCP >= 0.5` 为好。这条分界是项目选择，不是原文定义；可配置。原始 HCP、K–R、差值分别显示。
+**Good/bad classification adopted by the project**: `K–R − HCP >= 0.5` is good. This dividing line is a project choice, not a definition from the source; it is configurable. Raw HCP, K–R and the difference are displayed separately.
 
-K–R 不直接使用同伴套/敌方套信息。实现保留三个可选上下文修正，默认权重为 0，单独记录且不改变纯 K–R 数值：同伴套大牌数、敌方套大牌数、有明确将牌配合时的边花短门单位。不会默认叠加第二套牌型分。
+K–R does not directly use information about partner's suit or the opponents' suit. The implementation keeps three optional contextual corrections, with default weight 0, recorded separately and never changing the pure K–R value: number of honors in partner's suit, number of honors in the opponents' suit, and side-suit shortage units when there is a definite trump fit. A second set of distribution points is not added by default.
 
-### Zar Points（独立、保守版评估）
+### Zar Points (independent, conservative evaluation)
 
-`engine/zar.py` 提供独立的 Zar 评估服务。基础公式为
-`HCP + controls + (a+b) + (a-d)`，其中 `a ≥ b ≥ c ≥ d` 是四门花色的长度排序，
-`controls` 按 A=2、K=1 计算。
+`engine/zar.py` provides an independent Zar evaluation service. The base formula is
+`HCP + controls + (a+b) + (a-d)`, where `a ≥ b ≥ c ≥ d` are the four suit lengths in order
+and `controls` counts A=2, K=1.
 
-项目将这一实现版本标记为 `conservative`；配合调整表取自
-[Zar Points 的“Trump fit re-evaluation”一节](https://en.wikipedia.org/wiki/Zar_Points)：
+The project labels this implementation `conservative`; the fit-adjustment table is taken from
+[the "Trump fit re-evaluation" section of Zar Points](https://en.wikipedia.org/wiki/Zar_Points):
 
-- 主将牌配合：联手超过 8 张将牌的每一张，若本手边花有缺门则 +2，
-  有单张则 +1，否则 +0。
-- 第二套配合：只有双方在该花色都至少持有 3 张时才调整；
-  联手合计 8/9/10+ 张时分别 +0/+1/+2，排除 1–8 这类单方长套。
+- Primary trump fit: for each trump the partnership holds beyond 8, add +2 if this hand has a side-suit void,
+  +1 if it has a singleton, otherwise +0.
+- Secondary fit: adjusted only when both partners hold at least 3 cards in the suit;
+  with 8/9/10+ combined cards, add +0/+1/+2 respectively, excluding one-sided long suits such as 1–8.
 
-返回值保留结构化分量：`hcp`、`controls`、`shape_points`、
-`base_points`、`primary_fit_points`、`secondary_fit_points` 和
-`total_points`。[Petkov 原始说明](https://www.bridgewebs.com/ocala/ZarPoints.pdf)
-中更激进的“联手配合超过 8 张后，每多一张 +3”规则
-与 M4 修正是有意不采用，以避免
-与这一保守实现的口径混用。该服务未注册到 BSL、Profile、公理、扫描器
-或叫牌选择流程；当前没有任何公理消费它的评估结果。
+The return value keeps structured components: `hcp`, `controls`, `shape_points`,
+`base_points`, `primary_fit_points`, `secondary_fit_points` and
+`total_points`. The more aggressive rule in [Petkov's original description](https://www.bridgewebs.com/ocala/ZarPoints.pdf),
+"+3 for every trump beyond a combined fit of 8",
+and the M4 correction are deliberately not adopted, to avoid
+mixing conventions with this conservative implementation. The service is not registered with BSL, Profile, the axioms, the scanner
+or the call-selection flow; at present no axiom consumes its evaluation results.
 
-## Profile 配置
+## Profile configuration
 
 ```python
 class Example(Profile):
     id = 'example'
     axioms = {
-        # 原始 HCP 门槛；不是 K–R 研究中的总牌力门槛。
+        # Raw HCP thresholds; not the total-strength thresholds of K–R studies.
         'game_hcp': {'N': 25, 'H': 25, 'S': 25, 'C': 28, 'D': 28},
         'quality': {
             'threshold': 0.5,
@@ -189,96 +192,96 @@ class Example(Profile):
     }
 ```
 
-省略配置时使用上述点力/质量默认值，4m 例外为空。例外必须同时声明来源、当前进程、允许的叫品；来源和进程均可显式使用 `*`。只有自然 4C/4D 适用，不能误把人工叫品当作可停定约。当前采用已同意花色的门槛，未同意花色时以 N 为评估目标；该简化可通过体系的公开配合状态与配置调整。
+When configuration is omitted, the point/quality defaults above are used and the 4m exceptions are empty. An exception must declare its source, the current auction and the permitted calls together; source and auction may both explicitly use `*`. Only a natural 4C/4D qualifies; an artificial call must not be mistaken for a contract in which play can stop. The threshold of the agreed suit is currently used, and N is the evaluation target when no suit is agreed; this simplification can be adjusted through the system's public fit state and configuration.
 
-加载时拒绝未知配置、无效权重、矛盾接受/拒绝标志、非法标志和能够静态证明的错误 Pass 定义。策略函数无权关闭公理。
+Loading rejects unknown configuration, invalid weights, contradictory accept/reject tags, illegal tags, and wrong Pass definitions that can be proven statically. Policy functions have no authority to turn off the axioms.
 
-## 返回与界面
+## Return values and interface
 
-- `/api/bid`：`status` 为 `selected` 或 `blocked`，并带 `axioms`。
-- `axioms`：`obligations`、`ranges`、`evidence`、`quality`、`rejected`、`errors`，另有当前 `auction`、`seat`。
-- 错误包含代码、解释、叫品及规则来源；加载的规则来源包含 BSL 文件路径。
-- `/api/simulate`：`status` 为 `complete`、`blocked` 或 `limit`。`blocked` 保存失败位置与公理报告；`calls`/`records` 仅含实际发生的叫牌。
-- 体系定义错误返回 HTTP 422 及结构化 `errors`；运行时无候选返回正常响应中的 `blocked`。
-- Table 保留失败前的回放，显示阻塞原因，不再不断重试相同局面；叫品提示展示公理摘要与 K–R/HCP。
+- `/api/bid`: `status` is `selected` or `blocked`, and `axioms` is included.
+- `axioms`: `obligations`, `ranges`, `evidence`, `quality`, `rejected`, `errors`, plus the current `auction` and `seat`.
+- Errors contain a code, an explanation, the call and the rule source; loaded rule sources include the BSL file path.
+- `/api/simulate`: `status` is `complete`, `blocked` or `limit`. `blocked` saves the failure position and the axiom report; `calls`/`records` contain only calls actually made.
+- System-definition errors return HTTP 422 with structured `errors`; having no candidate at run time returns `blocked` in a normal response.
+- Table keeps the replay up to the failure and shows the reason for the block, and no longer keeps retrying the same position; call tooltips show the axiom summary and K–R/HCP.
 
-无合规候选会报 `NO_COMPLIANT_CALL`，并保留各候选被排除的理由。当前不自动创造新的体系叫品。普通筛选与规则自相矛盾的错误分别记录；有合规候选可继续，但错误仍然展示。
+Having no compliant candidate reports `NO_COMPLIANT_CALL` and keeps the reason each candidate was excluded. New system calls are not currently created automatically. Ordinary filtering and errors from self-contradictory rules are recorded separately; if a compliant candidate exists the auction may continue, but the errors are still shown.
 
-## 满贯目的检测与通用 4NT 当前实现
+## Slam-purpose detection and the current generic 4NT implementation
 
-`engine/slam_intent.py` 提供信息安全的满贯意图检测：只用行动方手牌和同伴的公开下限
-（1NT 开叫后应叫方按 15 HCP 估算），不读取真实同伴牌。当前阈值：
+`engine/slam_intent.py` provides information-safe slam-intent detection: it uses only the acting player's hand and partner's public lower bound
+(after a 1NT opening, responder estimates 15 HCP) and does not read partner's real cards. Current thresholds:
 
-- 无将：联手下限 ≥33、或“好的 32”（五张以上套、该套 9+ HCP、至少两张 A/K/Q 且 K–R 好）
-  获得小满贯意图；≥37、或好的 36 获得大满贯意图。
-- 有将：七张套且联手下限 ≥28，或六张套且 ≥30，获得小满贯意图；七张套 ≥33 或六张套
-  ≥35 且将牌质量合格时获得大满贯意图。大满贯的有将阈值是工程默认值，等待体系确认。
+- Notrump: a combined lower bound of ≥33, or a "good 32" (a suit of five or more cards, 9+ HCP in that suit, at least two of A/K/Q, and good K–R),
+  gives small-slam intent; ≥37, or a good 36, gives grand-slam intent.
+- Suit: a seven-card suit with a combined lower bound of ≥28, or a six-card suit with ≥30, gives small-slam intent; a seven-card suit with ≥33 or a six-card suit
+  with ≥35, with qualifying trump quality, gives grand-slam intent. The suit grand-slam thresholds are engineering defaults awaiting confirmation from the system.
 
-自动记入关键张目的时，`Purpose` 现在保存 `grand_candidate` 和 `combined_min`。
-在 4NT 问关键张得到公开答叫后：
+When a keycard purpose is recorded automatically, `Purpose` now saves `grand_candidate` and `combined_min`.
+After 4NT asks for keycards and receives a public answer:
 
-- 缺至少两张关键张 → 五阶将牌止叫；
-- 不缺关键张、将牌 Q 已确认且 `grand_candidate` 为真 → 直接叫七阶将牌；
-- 其他不缺 A/Q 的情况 → 六阶将牌。
+- Missing at least two keycards → sign off in five of the trump suit;
+- Missing no keycards, trump Q confirmed and `grand_candidate` true → bid seven of the trump suit directly;
+- Other cases not missing an A/Q → six of the trump suit.
 
-**尚未实现的部分**：自动启动 4NT 的完整策略、问 Q 的后续叫品、5NT 问 K 的答叫表，
-以及“模拟判定小满贯合格/大满贯不合格后直接落位”的完整模拟流程。这些需要先确定
-问 Q/问 K 的具体叫品和答叫约定，不能由实现者擅自补全。
+**Not yet implemented**: the full policy for launching 4NT automatically, the continuation that asks for the Q, the answer table for 5NT asking for kings,
+and the full simulation flow for "place the contract directly after simulation finds that the small slam qualifies / the grand slam does not". These first require deciding
+the specific calls and answers for the Q ask/K ask; the implementer may not fill them in on their own authority.
 
-## 验证和范围
+## Verification and scope
 
-独立公理、K–R 和引擎集成测试：在 `backend` 下运行：
+Standalone axiom, K–R and engine integration tests: run in `backend`:
 
 ```text
 python -m unittest tests.test_axioms tests.test_axiom_integration tests.test_hand_quality tests.test_fallback -q
 ```
 
-网页回归：启动前端后运行 `node frontend/tests/axioms.browser.cjs`；它模拟 API 的阻塞结果，验证有/无历史叫品、按钮禁用、错误文本安全渲染和重新发牌。
+Web regression: start the frontend, then run `node frontend/tests/axioms.browser.cjs`; it simulates blocked API results and verifies cases with/without prior calls, button disabling, safe rendering of error text, and redealing.
 
-按用户要求，**Meow 2/1 体系的具体牌例迁移暂时搁置**。其旧断言仍保留，可能因为缺少公开范围、邀请接受/拒绝标志或续叫而失败；不通过降低公理约束或改写旧预期来掩盖。这些差异不等于公理独立测试失败。
+At the user's request, **migration of the specific example hands of the Meow 2/1 system is on hold for now**. Its old assertions are retained and may fail for lack of public ranges, invitation accept/reject tags or continuations; this is not hidden by relaxing the axiom constraints or rewriting old expectations. These differences do not mean that the standalone axiom tests fail.
 
-公理层不读取发牌模拟中的真实同伴牌，也不以 DDS 分数自动改写硬约束。
-另有独立的路线对照实验，可按公开证据采样并用 DDS 评估最终定约；
-该报告尚不选择叫品。本版不实现自动候选补全、满贯邀请专用公理、
-局况相关门槛或复杂的竞争惩罚选择。范围宽度为 0 的邀请处理仍显式报错，等待体系约定。
+The axiom layer does not read partner's real cards from deal simulation, and does not automatically rewrite hard constraints with DDS scores.
+There is also a separate route-comparison experiment that can sample from public evidence and use DDS to evaluate the final contract;
+its report does not yet choose calls. This version does not implement automatic candidate completion, a dedicated slam-invitation axiom,
+vulnerability-dependent thresholds or complex competitive penalty choices. Handling of invitations with a range width of 0 still raises an explicit error, pending a system agreement.
 
-## 本次验证结果（2026-09-17）
+## Results of this verification (2026-09-17)
 
-- 公理、K–R、集成及既有基础引擎：71 项通过。
-- 前端发牌测试：11 项通过；阻塞界面的两种浏览器场景通过。
-- 实际 API 默认示例牌：`1NP4DP4HPPP` 正常完成，无诊断。
-- 原有 Meow 2/1 单步与完整牌例共 14 项断言未通过，主要涉及缺失邀请应答范围/标志、转移或接力缺少目标标志，以及强开叫续叫语义。按用户决定暂不迁移，原断言保留。
+- Axiom, K–R, integration and existing base-engine tests: 71 passed.
+- Frontend dealing tests: 11 passed; both browser scenarios for the blocked interface passed.
+- Default example hand through the actual API: `1NP4DP4HPPP` completed normally with no diagnostics.
+- 14 assertions across the existing Meow 2/1 single-step and full-hand cases failed, mainly involving missing invitation-answer ranges/tags, transfers or relays without target tags, and strong-opening continuation semantics. By the user's decision they are not migrated for now, and the original assertions are retained.
 
-## 同伴实力范围的模拟推断（后续重要手段）
+## Inferring partner's strength range by simulation (an important tool for later)
 
-当一个公开叫品没有在 public meaning 里写出精确的 HCP/K–R 范围（典型如扣叫），
-不要用固定经验值代替；应通过**模拟「同伴持什么牌会这样叫」**反推它的范围。
+When a public call does not state an exact HCP/K–R range in its public meaning (cue-bids are typical),
+do not substitute a fixed rule-of-thumb value; infer its range by **simulating "what hands partner would hold to bid this way"**.
 
-做法：
+Method:
 
-1. 用已有的公开证据约束同伴：已叫花色长度、HCP 下界、已示控制、将牌，
-   以及此前叫品已承诺的范围。
-2. 在约束内采样若干手牌，逐手回放本进程，只保留**会作出该叫品**的牌。
-3. 保留样本默认取 **5 手不同的同伴牌**，每手再配 **4 种东/西分布**（共 20 副），
-   用同一套南北搭档多测几种防守布局，降低算牌噪声；再从保留样本统计 HCP/K–R
-   分布，取所需分位（例如承诺下限 + 1.95，无承诺时才用 10% 分位）作为该进程的
-   实力代表。
-4. 扣叫自身的公开强度从上一位叫品推导：被严肃性 3NT 逼迫的扣叫沿用上一口
-   范围、无新信息；自愿扣叫的 K–R 下限 +2；若原范围宽度不足 2 点，则改为
-   二分原范围、取高的一半（详见 `docs/15_daqiush_slam.md`）。
+1. Constrain partner with the existing public evidence: suit lengths bid, HCP lower bound, controls shown, trumps,
+   and the ranges already promised by earlier calls.
+2. Sample a number of hands under the constraints, replay this auction for each hand, and keep only hands that **would make this call**.
+3. By default keep **5 different partner hands**, each paired with **4 East/West layouts** (20 deals in all),
+   testing several defensive layouts against the same North/South pairing to reduce card-play noise; then compute the HCP/K–R
+   distribution from the retained samples and take the required percentile (for example the promised lower bound + 1.95, using the 10% percentile only when nothing is promised) as the strength
+   representative for that auction.
+4. The public strength of a cue-bid itself is derived from the player's previous call: a cue-bid forced by a serious 3NT keeps the previous call's
+   range and carries no new information; a voluntary cue-bid raises the K–R lower bound by 2; if the original range is less than 2 points wide, instead
+   bisect the original range and take the higher half (see `docs/15_daqiush_slam.md`).
 
-这条「用模拟反推同伴范围」是后续扣叫、满贯与竞争叫牌的核心手段：凡缺少
-机器可读范围的公开叫品，都应优先用它，而不是硬编码范围。它仍然只使用公开
-证据与采样出的假设手牌，不读取真实同伴牌。
+"Inferring partner's range by simulation" is the core tool for later cue-bidding, slam and competitive bidding: any public call that lacks
+a machine-readable range should use it first, rather than a hard-coded range. It still uses only public
+evidence and sampled hypothetical hands, and does not read partner's real cards.
 
-## 扣叫续叫的满贯政策（已接入 Stayman 4D 线）
+## Slam policy for cue-bid continuations (connected to the Stayman 4D line)
 
-在同伴扣叫、且其范围仍未知时，本方可按三路判定：即使同伴无额外实力也能
-合格（关键张不缺 2A/1A1Q）→ 4NT；即使同伴的“额外实力”仍不合格 → 成局
-止叫（同伴可用同一套模拟否决）；否则继续扣叫。“额外实力”的阈值 = 扣叫
-承诺的 K–R 下限 + 1.95（没有承诺下限时回退为采样 10% 分位 + 2）。满贯是否
-合格优先用便宜的确定性判据，无法判定时才回退 DDS。高花允许扣过 4M（需模拟
-收益为正），低花禁止扣过 5m 找小满贯。同伴听到成局止叫时会重新模拟，若仍
-有合格满贯则否决止叫（继续 4NT/扣叫），否则 pass。判定核心见
-`backend/engine/cue_slam_policy.py`；目前接入的是 `1NT-2C-2H/2S-4D` 这条线，
-其余扣叫位置仍用原 authored 逻辑。
+When partner cue-bids and their range is still unknown, our side can decide among three routes: if slam qualifies even when partner has no extra strength
+(keycards not missing 2A/1A1Q) → 4NT; if it still does not qualify even with partner's "extra strength" → game
+signoff (partner may veto it using the same simulation); otherwise continue cue-bidding. The "extra strength" threshold = the K–R lower bound promised by the cue-bid
++ 1.95 (when there is no promised lower bound, fall back to the sampled 10% percentile + 2). Whether slam
+qualifies is decided first by cheap deterministic criteria, falling back to DDS only when they cannot decide. In a major, cue-bidding past 4M is allowed (the simulated
+gain must be positive); in a minor, cue-bidding past 5m in search of a small slam is prohibited. On hearing a game signoff, partner simulates again; if a
+qualifying slam still exists, partner vetoes the signoff (continuing with 4NT/a cue-bid), otherwise passes. For the core decision logic see
+`backend/engine/cue_slam_policy.py`; the line currently connected is `1NT-2C-2H/2S-4D`,
+and the other cue-bid positions still use the original authored logic.
