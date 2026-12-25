@@ -678,6 +678,7 @@ class OneNotrumpInvitations(Gadget):
             direct.when = '1NP'
             direct.bid = bid
             direct.applies = applies
+            direct.meaning.public_evidence = {'evaluator': 'authored_rule'}
             direct.meaning.action = action
             direct.meaning.nature = ['natural']
             direct.meaning.acts = ['signoff']
@@ -692,6 +693,7 @@ class OneNotrumpInvitations(Gadget):
         stayman.when = '1NP'
         stayman.bid = '2C'
         stayman.applies = asks_stayman
+        stayman.meaning.public_evidence = {'evaluator': 'authored_rule'}
         stayman.meaning.action = 'stayman'
         stayman.meaning.nature = ['artificial']
         stayman.meaning.acts = ['directive']
@@ -715,12 +717,19 @@ class OneNotrumpInvitations(Gadget):
                 reply.meaning.max_lengths = {'H': 3}
             else:
                 reply.meaning.max_lengths = {'H': 3, 'S': 3}
+            reply.meaning.public_evidence = {
+                'evaluator': 'authored_rule',
+                'bounds': {'2D': {'max_lengths': {'H': 3, 'S': 3}},
+                           '2H': {'min_lengths': {'H': 4}},
+                           '2S': {'min_lengths': {'S': 4},
+                                  'max_lengths': {'H': 3}}}[answer]}
 
             prefix = '1NP2CP' + answer + 'P'
             garbage_stop = self.call('garbage_stayman_pass_after_' + answer.lower())
             garbage_stop.when = prefix
             garbage_stop.bid = 'P'
             garbage_stop.applies = garbage_stayman
+            garbage_stop.meaning.public_evidence = {'evaluator': 'authored_rule'}
             garbage_stop.meaning.action = 'garbage_stayman_signoff'
             garbage_stop.meaning.nature = ['natural']
             garbage_stop.meaning.acts = ['signoff']
@@ -734,6 +743,7 @@ class OneNotrumpInvitations(Gadget):
                                                          or (a == '2D' and both_four_major_invite(ctx))
                                                          or (a != '2H' and heart_invite(ctx))
                                                          or (a == '2D' and spade_invite(ctx)))
+            invitation.meaning.public_evidence = {'evaluator': 'authored_rule'}
             invitation.meaning.action = 'natural_invitation'
             invitation.meaning.nature = ['natural']
             invitation.meaning.acts = ['invite']
@@ -752,6 +762,7 @@ class OneNotrumpInvitations(Gadget):
                 placement.when = prefix + '2NTP'
                 placement.bid = bid
                 placement.applies = applies
+                placement.meaning.public_evidence = {'evaluator': 'authored_rule'}
                 placement.meaning.action = 'natural_invitation_' + act
                 placement.meaning.nature = ['natural']
                 placement.meaning.acts = [act]
@@ -771,6 +782,7 @@ class OneNotrumpInvitations(Gadget):
                     lambda ctx, m=major: (ctx.hand is not None
                                           and ctx.hand.hcp >= 16
                                           and ctx.hand.length(m) >= 5))
+                five_card.meaning.public_evidence = {'evaluator': 'authored_rule'}
                 five_card.meaning.action = 'natural_invitation_accept_five_card_major'
                 five_card.meaning.nature = ['natural']
                 five_card.meaning.acts = ['accept', 'descriptive']
@@ -791,6 +803,7 @@ class OneNotrumpInvitations(Gadget):
                     choice.when = prefix + '2NTP3' + major + 'P'
                     choice.bid = bid
                     choice.applies = applies
+                    choice.meaning.public_evidence = {'evaluator': 'authored_rule'}
                     choice.meaning.action = 'natural_invitation_' + action
                     choice.meaning.nature = ['natural']
                     choice.meaning.acts = ['accept', 'final_placement']
@@ -847,6 +860,7 @@ class OneNotrumpInvitations(Gadget):
                 continuation.when = prefix
                 continuation.bid = bid
                 continuation.applies = applies
+                continuation.meaning.public_evidence = {'evaluator': 'authored_rule'}
                 continuation.meaning.action = action
                 continuation.meaning.nature = ['natural']
                 if answer in ('2D', '2S') and bid == '3NT':
@@ -1361,6 +1375,10 @@ class OneNotrumpInvitations(Gadget):
             placement.when = '1NP2CP2HP3NTP'
             placement.bid = bid
             placement.applies = applies
+            placement.meaning.public_evidence = {
+                'evaluator': 'authored_rule',
+                'bounds': ({'min_lengths': {'S': 4}} if bid == '4S'
+                           else {'max_lengths': {'S': 3}})}
             placement.meaning.action = 'stayman_game_' + action
             placement.meaning.nature = ['natural']
             placement.meaning.acts = ['signoff', 'final_placement']
@@ -1432,6 +1450,9 @@ class OneNotrumpInvitations(Gadget):
         spade.when = '1NP2CP2HP'
         spade.bid = '2S'
         spade.applies = spade_invite
+        spade.meaning.public_evidence = {
+            'evaluator': 'authored_rule',
+            'bounds': {'min_lengths': {'S': 4}}}
         spade.meaning.action = 'spade_invitation'
         spade.meaning.nature = ['natural']
         spade.meaning.acts = ['invite']
@@ -1445,6 +1466,9 @@ class OneNotrumpInvitations(Gadget):
                                      or both_four_major_invite(ctx)
                                      or (ctx.hand.length('H') >= 4
                                          and 5 <= (six_four_major_strength(ctx) or 0) < 7))
+        heart.meaning.public_evidence = {
+            'evaluator': 'authored_rule',
+            'bounds': {'min_lengths': {'H': 4}}}
         heart.meaning.action = 'heart_invitation'
         heart.meaning.nature = ['natural']
         heart.meaning.acts = ['invite']
@@ -1457,6 +1481,10 @@ class OneNotrumpInvitations(Gadget):
             placement.when = '1NP2CP2HP3HP'
             placement.bid = bid
             placement.applies = lambda ctx: ctx.hand is not None
+            placement.meaning.public_evidence = {
+                'evaluator': 'authored_rule',
+                'bounds': ({'max_hcp': 15} if action == 'reject'
+                           else {'min_hcp': 16})}
             placement.meaning.action = 'heart_invitation_' + action
             placement.meaning.nature = ['natural']
             placement.meaning.acts = [action] if bid == 'P' else [action, 'final_placement']
@@ -1472,6 +1500,9 @@ class OneNotrumpInvitations(Gadget):
                                            or both_four_major_invite(ctx)
                                            or (ctx.hand.length('S') >= 4
                                                and 5 <= (six_four_major_strength(ctx) or 0) < 7))
+        spade_raise.meaning.public_evidence = {
+            'evaluator': 'authored_rule',
+            'bounds': {'min_lengths': {'S': 4}}}
         spade_raise.meaning.action = 'spade_fit_invitation'
         spade_raise.meaning.nature = ['natural']
         spade_raise.meaning.acts = ['invite']
@@ -1484,6 +1515,10 @@ class OneNotrumpInvitations(Gadget):
             placement.when = '1NP2CP2SP3SP'
             placement.bid = bid
             placement.applies = lambda ctx: ctx.hand is not None
+            placement.meaning.public_evidence = {
+                'evaluator': 'authored_rule',
+                'bounds': ({'max_hcp': 15} if action == 'reject'
+                           else {'min_hcp': 16})}
             placement.meaning.action = 'spade_fit_invitation_' + action
             placement.meaning.nature = ['natural']
             placement.meaning.acts = [action] if bid == 'P' else [action, 'final_placement']
@@ -1500,6 +1535,10 @@ class OneNotrumpInvitations(Gadget):
                 (double_major_invite(ctx) and ctx.hand.length(s) == 5)
                 or (ctx.hand.length(s) == 6
                     and 5 <= (six_four_major_strength(ctx) or 0) < 7))
+            show.meaning.public_evidence = {
+                'evaluator': 'authored_rule',
+                'bounds': {'min_lengths': {
+                    major: 5, 'H' if major == 'S' else 'S': 4}}}
             show.meaning.action = 'five_major_invitation'
             show.meaning.nature = ['natural']
             show.meaning.acts = ['invite']
@@ -1519,6 +1558,10 @@ class OneNotrumpInvitations(Gadget):
                 placement.bid = bid
                 placement.applies = (lambda ctx, s=major, f=fits: ctx.hand is not None
                                      and (f is None or (ctx.hand.length(s) >= 3) == f))
+                placement.meaning.public_evidence = {
+                    'evaluator': 'authored_rule',
+                    'bounds': ({'max_hcp': 15} if action == 'reject'
+                           else {'min_hcp': 16})}
                 placement.meaning.action = 'five_major_invitation_' + action
                 placement.meaning.nature = ['natural']
                 placement.meaning.acts = ([action, 'final_placement']
@@ -1576,6 +1619,10 @@ class OneNotrumpInvitations(Gadget):
             placement.when = '1NP2CP2HP2SP'
             placement.bid = bid
             placement.applies = applies
+            placement.meaning.public_evidence = {
+                'evaluator': 'authored_rule',
+                'bounds': ({'max_hcp': 15} if action == 'reject'
+                           else {'min_hcp': 16})}
             placement.meaning.action = 'spade_invitation_' + action
             placement.meaning.nature = ['natural']
             placement.meaning.acts = [action] if bid == 'P' else [action, 'final_placement']
@@ -1594,6 +1641,9 @@ class OneNotrumpInvitations(Gadget):
             five_four_ask.when = '1NP'
             five_four_ask.bid = transfer
             five_four_ask.applies = lambda ctx, s=suit: five_four_minor_show(ctx, s)
+            five_four_ask.meaning.public_evidence = {
+                'evaluator': 'authored_rule',
+                'bounds': {'min_lengths': {suit: 5}}}
             five_four_ask.meaning.action = 'minor_transfer'
             five_four_ask.meaning.nature = ['artificial']
             five_four_ask.meaning.acts = ['directive']
@@ -1612,6 +1662,9 @@ class OneNotrumpInvitations(Gadget):
                 {'kind': 'response_plan', 'trump': s,
                  'responses': {low: 'P', high: '3NT' if minor_invite(ctx, s) else '3' + s}}
                 if not shapely_invite(ctx, s) else None)
+            ask.meaning.public_evidence = {
+                'evaluator': 'authored_rule',
+                'bounds': {'min_lengths': {suit: 5}}}
             ask.meaning.action = 'minor_transfer'
             ask.meaning.nature = ['artificial']
             ask.meaning.acts = ['directive']
@@ -1628,6 +1681,7 @@ class OneNotrumpInvitations(Gadget):
                 reply.when = '1NP' + transfer + 'P'
                 reply.bid = answer
                 reply.applies = applies
+                reply.meaning.public_evidence = {'evaluator': 'authored_rule'}
                 reply.meaning.action = 'minor_transfer_' + action
                 reply.meaning.nature = ['artificial' if answer != ordinary else 'natural']
                 reply.meaning.acts = ['descriptive']
@@ -1642,6 +1696,9 @@ class OneNotrumpInvitations(Gadget):
                     end.when = prefix
                     end.bid = 'P'
                     end.applies = lambda ctx, s=suit: weak_minor(ctx, s) or minor_invite(ctx, s)
+                    end.meaning.public_evidence = {
+                        'evaluator': 'authored_rule',
+                        'bounds': {'min_lengths': {suit: 6}}}
                     end.meaning.action = 'minor_transfer_stop'
                     end.meaning.nature = ['natural']
                     end.meaning.acts = ['signoff']
@@ -1654,6 +1711,9 @@ class OneNotrumpInvitations(Gadget):
                         follow.when = prefix
                         follow.bid = bid
                         follow.applies = lambda ctx, s=suit, fn=applies: fn(ctx, s)
+                        follow.meaning.public_evidence = {
+                            'evaluator': 'authored_rule',
+                            'bounds': {'min_lengths': {suit: 6}}}
                         follow.meaning.action = action_name
                         follow.meaning.nature = ['natural']
                         follow.meaning.acts = ['signoff']

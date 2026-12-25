@@ -33,7 +33,8 @@ class DealSamplerTests(unittest.TestCase):
     def test_unmodelled_nonpass_auction_evidence_blocks_public_sampling(self):
         profile = load_profile('daqiush_2over1', Path(__file__).resolve().parents[1])
         with self.assertRaisesRegex(ValueError, 'sampling evidence'):
-            derive_public_evidence(profile, Auction.parse('1NP3NP', dealer='n'))
+            derive_public_evidence(profile, Auction.parse('1NP2CP2SP3HP', dealer='n'))
+
     def test_complete_deals_preserve_acting_hand_and_all_cards(self):
         result = sample_deals('n', ACTING_HAND, sample_count=3, seed=17)
         self.assertEqual(len(result.deals), 3)

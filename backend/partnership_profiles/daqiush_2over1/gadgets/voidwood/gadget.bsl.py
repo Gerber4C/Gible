@@ -753,6 +753,7 @@ class Voidwood(Gadget):
                     call.bid = ask
                     call.applies = (lambda ctx, t=trump, v=void, a=ask:
                                     state_voidwood_ask(ctx, t, v, a))
+                    call.meaning.public_evidence = {'evaluator': 'authored_rule'}
                     call.meaning.action = 'voidwood_ask'
                     call.meaning.nature = ['artificial']
                     call.meaning.acts = ['inquiry', 'keycard_asking', 'slam_try']

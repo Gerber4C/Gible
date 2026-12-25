@@ -365,6 +365,9 @@ class JacobyMajorTransfers(Gadget):
             call.when = '1NP'
             call.bid = transfer
             call.applies = lambda ctx, t=trump: starts_jacoby(ctx, t)
+            call.meaning.public_evidence = {
+                'evaluator': 'authored_rule',
+                'bounds': {'min_lengths': {trump: 5}}}
             call.meaning.action = 'transfer'
             call.meaning.nature = ['artificial']
             call.meaning.acts = ['directive']
@@ -375,6 +378,7 @@ class JacobyMajorTransfers(Gadget):
             ordinary.when = '1NP' + transfer + 'P'
             ordinary.bid = accept
             ordinary.applies = lambda ctx, t=trump: ordinary_acceptance(ctx, t)
+            ordinary.meaning.public_evidence = {'evaluator': 'authored_rule'}
             ordinary.meaning.action = 'transfer_acceptance'
             ordinary.meaning.nature = ['natural']
             ordinary.meaning.acts = ['descriptive']
@@ -600,6 +604,9 @@ class JacobyMajorTransfers(Gadget):
                 new_suit.when = ordinary_prefix
                 new_suit.bid = '3' + minor
                 new_suit.applies = lambda ctx, t=trump, m=minor: second_minor_game_force(ctx, t, m)
+                new_suit.meaning.public_evidence = {
+                    'evaluator': 'authored_rule',
+                    'bounds': {'min_lengths': {trump: 5, minor: 4}}}
                 new_suit.meaning.action = 'natural_second_minor'
                 new_suit.meaning.nature = ['natural']
                 new_suit.meaning.acts = ['game_forcing']
@@ -726,6 +733,9 @@ class JacobyMajorTransfers(Gadget):
                                       and ctx.hand.length(t) < 3
                                       and (ctx.hand.length(m) < 4
                                            or not any(second_round_control(ctx, s) for s in suits)))
+                natural_nt.meaning.public_evidence = {
+                    'evaluator': 'authored_rule',
+                    'bounds': {'max_lengths': {trump: 2}}}
                 natural_nt.meaning.action = 'second_minor_natural_notrump'
                 natural_nt.meaning.nature = ['natural']
                 natural_nt.meaning.acts = ['descriptive']
@@ -738,6 +748,9 @@ class JacobyMajorTransfers(Gadget):
                 support.bid = '3' + trump
                 support.applies = (lambda ctx, t=trump:
                                    ctx.hand is not None and ctx.hand.length(t) >= 3)
+                support.meaning.public_evidence = {
+                    'evaluator': 'authored_rule',
+                    'bounds': {'min_lengths': {trump: 3}}}
                 support.meaning.action = 'major_support_after_second_minor'
                 support.meaning.nature = ['natural']
                 support.meaning.acts = ['descriptive']
@@ -1311,6 +1324,9 @@ class JacobyMajorTransfers(Gadget):
                 rebid.when = ordinary_prefix
                 rebid.bid = bid
                 rebid.applies = applies
+                rebid.meaning.public_evidence = {
+                    'evaluator': 'authored_rule',
+                    'bounds': {'min_lengths': {trump: 5}}}
                 rebid.meaning.action = action
                 rebid.meaning.nature = ['natural']
                 rebid.meaning.acts = ['signoff'] if bid == 'P' else ['invite'] if 'invite' in action else ['descriptive']
@@ -1329,6 +1345,9 @@ class JacobyMajorTransfers(Gadget):
             quantitative.bid = '4NT'
             quantitative.applies = (lambda ctx, t=trump: flat_five_major(ctx, t)
                                     and ctx.hand.hcp in (15, 16))
+            quantitative.meaning.public_evidence = {
+                'evaluator': 'authored_rule',
+                'bounds': {'min_lengths': {trump: 5}}}
             quantitative.meaning.action = 'quantitative_invite'
             quantitative.meaning.nature = ['natural']
             quantitative.meaning.acts = ['invite']
@@ -1438,6 +1457,7 @@ class JacobyMajorTransfers(Gadget):
                 follow.bid = bid
                 follow.applies = (lambda ctx, t=trump, b=bid:
                                   five_card_invite_acceptance(ctx, t, b))
+                follow.meaning.public_evidence = {'evaluator': 'authored_rule'}
                 follow.meaning.action = 'jacoby_five_invitation_' + action
                 follow.meaning.nature = ['natural']
                 follow.meaning.acts = [action] if bid == 'P' else [action, 'final_placement']
@@ -1465,6 +1485,7 @@ class JacobyMajorTransfers(Gadget):
                                           b=answer_bid: (
                             ctx.hand is not None
                             and (ctx.hand.length(o) >= 4) == (b == '4' + o)))
+                        answer.meaning.public_evidence = {'evaluator': 'authored_rule'}
                         answer.meaning.action = 'five_card_invitation_other_' + answer_action
                         answer.meaning.nature = ['natural']
                         answer.meaning.acts = ['signoff', 'final_placement']
@@ -1479,6 +1500,10 @@ class JacobyMajorTransfers(Gadget):
                 follow.when = ordinary_prefix + '3' + trump + 'P'
                 follow.bid = bid
                 follow.applies = lambda ctx: ctx.hand is not None
+                follow.meaning.public_evidence = {
+                    'evaluator': 'authored_rule',
+                    'bounds': ({'max_hcp': 15} if action == 'reject'
+                               else {'min_hcp': 16})}
                 follow.meaning.action = 'jacoby_six_invitation_' + action
                 follow.meaning.nature = ['natural']
                 follow.meaning.acts = [action] if bid == 'P' else [action, 'final_placement']
@@ -1498,6 +1523,7 @@ class JacobyMajorTransfers(Gadget):
                                        if fit else
                                        (ctx.hand.length(t) < 3
                                         or three_card_flat(ctx, t))))
+                follow.meaning.public_evidence = {'evaluator': 'authored_rule'}
                 follow.meaning.action = 'jacoby_game_placement'
                 follow.meaning.nature = ['natural']
                 follow.meaning.acts = ['signoff', 'final_placement']
@@ -1511,6 +1537,9 @@ class JacobyMajorTransfers(Gadget):
                 special.when = '1NP' + transfer + 'P'
                 special.bid = answer
                 special.applies = lambda ctx, t=trump, d=doubleton: superaccept_doubleton(ctx, t, d)
+                special.meaning.public_evidence = {
+                    'evaluator': 'authored_rule',
+                    'bounds': {'min_lengths': {trump: 4}}}
                 special.meaning.action = 'transfer_superaccept'
                 special.meaning.nature = ['artificial']
                 special.meaning.acts = ['descriptive']
@@ -1523,6 +1552,9 @@ class JacobyMajorTransfers(Gadget):
             flat.when = '1NP' + transfer + 'P'
             flat.bid = '3' + trump
             flat.applies = lambda ctx, t=trump: superaccept_4333(ctx, t)
+            flat.meaning.public_evidence = {
+                'evaluator': 'authored_rule',
+                'bounds': {'min_lengths': {trump: 4}}}
             flat.meaning.action = 'transfer_superaccept'
             flat.meaning.nature = ['natural']
             flat.meaning.acts = ['descriptive']
@@ -1543,6 +1575,9 @@ class JacobyMajorTransfers(Gadget):
                     return_call.bid = retransfer
                     return_call.applies = (lambda ctx, t=trump: (
                         ctx.hand is not None and ctx.hand.length(t) >= 5))
+                    return_call.meaning.public_evidence = {
+                        'evaluator': 'authored_rule',
+                        'bounds': {'min_lengths': {trump: 5}}}
                     return_call.meaning.action = 'major_retransfer'
                     return_call.meaning.nature = ['artificial']
                     return_call.meaning.acts = ['directive']
@@ -1555,6 +1590,7 @@ class JacobyMajorTransfers(Gadget):
                     complete.when = prefix + retransfer + 'P'
                     complete.bid = '3' + trump
                     complete.applies = lambda ctx: ctx.hand is not None
+                    complete.meaning.public_evidence = {'evaluator': 'authored_rule'}
                     complete.meaning.action = 'major_retransfer_acceptance'
                     complete.meaning.nature = ['natural']
                     complete.meaning.acts = ['descriptive']
@@ -1568,6 +1604,9 @@ class JacobyMajorTransfers(Gadget):
                 stop.when = done_prefix
                 stop.bid = 'P'
                 stop.applies = lambda ctx, t=trump: weak_jacoby(ctx, t)
+                stop.meaning.public_evidence = {
+                    'evaluator': 'authored_rule',
+                    'bounds': {'min_lengths': {trump: 5}}}
                 stop.meaning.action = 'weak_major_stop'
                 stop.meaning.nature = ['natural']
                 stop.meaning.acts = ['signoff', 'final_placement']
@@ -1586,6 +1625,9 @@ class JacobyMajorTransfers(Gadget):
                          or (ctx.hand.length(t) >= 6
                              and not named_evaluator(ctx, 'six_card_slam_interest_' + t))
                          or (t == 'S' and major_two_suit_force(ctx))))
+                game.meaning.public_evidence = {
+                    'evaluator': 'authored_rule',
+                    'bounds': {'min_lengths': {trump: 5}}}
                 game.meaning.action = 'major_game_after_superaccept'
                 game.meaning.nature = ['natural']
                 game.meaning.acts = ['signoff', 'final_placement']
