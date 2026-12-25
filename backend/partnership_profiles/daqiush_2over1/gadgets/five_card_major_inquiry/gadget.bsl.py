@@ -181,6 +181,7 @@ class FiveCardMajorInquiry(Gadget):
         ask.when = '1NP'
         ask.bid = '3C'
         ask.applies = inquiry_hand
+        ask.meaning.public_evidence = {'evaluator': 'authored_rule'}
         ask.meaning.action = 'five_card_major_inquiry'
         ask.meaning.nature = ['artificial']
         ask.meaning.acts = ['inquiry', 'game_forcing']
@@ -197,6 +198,10 @@ class FiveCardMajorInquiry(Gadget):
             reply.when = '1NP3CP'
             reply.bid = answer
             reply.applies = applies
+            reply.meaning.public_evidence = {
+                'evaluator': 'authored_rule',
+                'bounds': ({'min_lengths': {suit: 5}} if suit
+                           else {'max_lengths': {'H': 4, 'S': 4}})}
             reply.meaning.action = 'five_card_major_reply'
             reply.meaning.nature = ['artificial' if answer == '3D' else 'natural']
             reply.meaning.acts = ['descriptive']
@@ -215,6 +220,9 @@ class FiveCardMajorInquiry(Gadget):
                     and ctx.hand.length(s) >=
                     (4 if sorted(ctx.hand.length(x) for x in 'SHDC')
                      == [3, 3, 3, 4] else 3)))
+                game.meaning.public_evidence = {
+                    'evaluator': 'authored_rule',
+                    'bounds': {'min_lengths': {suit: 3}}}
                 game.meaning.action = 'five_card_major_game_placement'
                 game.meaning.nature = ['natural']
                 set_final(game, suit)
@@ -231,6 +239,7 @@ class FiveCardMajorInquiry(Gadget):
                     (4 if sorted(ctx.hand.length(x) for x in 'SHDC')
                      == [3, 3, 3, 4] else 3)
                     and named_evaluator(ctx, 'strong_notrump_power') is None))
+                notrump.meaning.public_evidence = {'evaluator': 'authored_rule'}
                 notrump.meaning.action = 'five_card_major_game_placement'
                 notrump.meaning.nature = ['natural']
                 set_final(notrump, 'N')
@@ -892,6 +901,7 @@ class FiveCardMajorInquiry(Gadget):
                                     and not good_minor_5422(ctx)
                                     and not good_16_17_3c_family(ctx)
                                     and named_evaluator(ctx, 'strong_notrump_power') is None))
+        ordinary_notrump.meaning.public_evidence = {'evaluator': 'authored_rule'}
         ordinary_notrump.meaning.action = 'five_card_major_game_placement'
         ordinary_notrump.meaning.nature = ['natural']
         set_final(ordinary_notrump, 'N')

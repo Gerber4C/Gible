@@ -278,6 +278,20 @@ only counts, rates, seed, and public evidence labels. It rejects concealed
 hands and caller-supplied meaning objects. This path is analysis-only and does
 not feed a candidate to the bidding selector.
 
+A call can declare `public_evidence = {'evaluator': 'authored_rule'}`, with
+optional `bounds`. It then promises what its own `applies` rule tests, so the
+rule stays the only source. When several rules could have made the same call,
+the hand must satisfy at least one, and only bounds shared by all of them are
+kept. If one of those rules has no declaration, a bid is refused and a Pass adds
+no limit. Bounds must also be true when `applies` is only `ctx.hand is not
+None`: for example, answers to a major-suit invitation use the 16 HCP line that
+decides between accepting and declining.
+
+The declaration covers the common uncontested Daqiush 1NT auctions: signoffs
+and direct 3NT, Stayman, Jacoby transfers, minor transfers, the 3C five-card-major
+inquiry, and South African Texas. Most slam continuations are not covered yet
+and are still refused.
+
 `simulate_auction` plays supplied hands through the bidding engine, passing
 for seats without supplied hands. The runner retains the hands and supplies only
 the acting seat's hand to each decision. It does not inject `partner_hand`.
