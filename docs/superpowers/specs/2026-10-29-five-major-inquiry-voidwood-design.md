@@ -226,7 +226,7 @@ can be club-void Voidwood for diamonds.
 
 Rename the Daqiush gadget, public actions, descriptions, and state method from
 `exclusion_keycard` / `exclusion_1430` to `voidwood`. User-facing explanations
-use `Voidwood（缺门关键张）`.
+use `Voidwood (void keycard ask)`.
 
 Voidwood is eligible only when:
 

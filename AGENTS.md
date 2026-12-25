@@ -11,9 +11,9 @@ When the owner says a call or auction is **逼局** (game forcing), it means:
 - it is not a synonym for “game only”, “signoff at game”, or “no slam interest”.
 
 Do not default to game-only placement or suppress slam routes merely because
-the owner used the word “逼局”. A game-forcing auction may continue with cues,
-keycard asks, and slam placement unless the owner explicitly says “止叫”,
-“只打局”, or otherwise limits the hand to game.
+the owner used the word “逼局” (game forcing). A game-forcing auction may continue with cues,
+keycard asks, and slam placement unless the owner explicitly says “止叫”
+(signoff), “只打局” (play game only), or otherwise limits the hand to game.
 
 ### Missing continuations
 

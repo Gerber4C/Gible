@@ -5,7 +5,8 @@ Status: owner-supplied design record; not executable yet.
 
 This extends [Daqiush 2/1](13_daqiush_2over1.md), including competitive and
 preemptive contexts beyond the initial uncontested 1NT scope. All original notes
-are retained below. Explicit contextual exceptions must remain distinguishable;
+are translated below; the Chinese text is
+[preserved verbatim](originals/docs/15_daqiush_slam.md). Explicit contextual exceptions must remain distinguishable;
 neither conventional familiarity nor the old Meow profile supplies missing rules.
 
 ### Incomplete five-card-major follow-up
@@ -39,7 +40,7 @@ restriction above unless separately authored.
 | Serious 3NT / 3S | Major fit plus forcing context (or an identified no-NT context) makes the bid conventional; hearts use 3S and 3NT shows S control | Define serious/inferred continuation obligations and shortage/control exceptions; retain the explicitly supplied minor-transfer exception |
 | Roman keycard | Useful-void responses, Q/K handling, grand-slam invitations, direct third-round-control asks, enemy-suit stopper asks | Base four-step answer mapping, Q ask recognition, useful void eligibility and precedence remain to be confirmed |
 | Interference over 4NT ask | D0P1 with the supplied P/+1 and X/+2 notation; DOPE when too high | Exact mappings and transition threshold required; do not silently substitute a textbook convention |
-| Voidwood（缺门关键张） | Jump above 4S, void suit; five-step answers and specified Q/K continuations | Define applicable prefixes, useful void/safety tests, and boundary treatment at 5NT; opponents' joint strength changes meaning to invitation |
+| Voidwood (void keycard ask) | Jump above 4S, void suit; five-step answers and specified Q/K continuations | Define applicable prefixes, useful void/safety tests, and boundary treatment at 5NT; opponents' joint strength changes meaning to invitation |
 | Preempt keycard | After 2m/3m preempt, 4om asks; 0/1/1.5/2/2.5 steps; after zero next step asks Q; 4NT quantitative | Clarify half-keycard notation, exact asking applicability and continuations |
 | Quantitative NT | 4NT invites 6NT nonforcing; minimum Pass, waiting/shape and ace-count replies; later 5NT signoff and six-level fit probes | Imported glyphs require confirmation; scope conflicts with previously specified special 4NT branches require explicit precedence |
 | Strong action over preempt | Control-count step responses; major cue responses and natural 4oM exception | Define reference auctions, control counting and exact step maps |
@@ -238,7 +239,7 @@ below for traceability.
 | S07 | Resolve the apparent overlap between new-suit king-showing after a void reply and "any rebid is a grand-slam invitation" after 5NT/6X/6Y. Does a call have both attributes, or do separate contexts take priority? What does `5ª` denote? |
 | S08 | Spell out interference responses: D0P1 versus the supplied `P=+1,X=+2`, DOPE answer map, and what level/remaining room switches the method. |
 | S09 | For exclusion, does "above 4S" include 4NT and all later jumps, and in which agreed-trump contexts? Does exactly 5NT belong to the grand-slam-only branch? Give a concrete answer sequence including the void-suit ace counted as K. |
-| S10 | Define preempt 1.5/2.5 answers and two-suit `25无/低/高/有`, including which kings/queens are counted and which suit is low/high. Confirm control-count weights and the strong-over-preempt triggering auctions. |
+| S10 | Define preempt 1.5/2.5 answers and two-suit `2/5 none / low / high / have` (25无/低/高/有), including which kings/queens are counted and which suit is low/high. Confirm control-count weights and the strong-over-preempt triggering auctions. |
 | S11 | Confirm imported `5§`, `5¨`, `5ª` glyphs, quantitative waiting/ace steps, and scope of "whenever a forcing raise exists, 4NT is always quantitative" relative to explicit RKCB exceptions. |
 | S12 | Define the exact nonforcing-RKCB branch `1NT–2C–2X–3m–3NT–4m–4NT`: which hands may Pass and which must answer? Do not treat this as ordinary forcing keycard by default. |
 | S13 | Give contexts distinguishing the three 5NT meanings (choose trumps, top honors, all first-round controls) and 1/2/3 versus 0/1/2 responses. Define counter-invitations for unknown required kings. |
@@ -256,7 +257,7 @@ A cue-bid publishes strength derived from the same player's previous call:
 - The partner's actual K-R range is otherwise **inferred by simulation**:
   sample hands under the public evidence, replay this process, keep only hands
   that would make the call, and read the needed percentile. See
-  `docs/11_axioms.md`, "同伴实力范围的模拟推断".
+  `docs/11_axioms.md`, "Inferring partner's strength range by simulation".
 
 Continuation at a cue position with partner strength still unknown:
 
@@ -279,34 +280,39 @@ Continuation at a cue position with partner strength still unknown:
 Implementation core: `backend/engine/cue_slam_policy.py`. Selector wiring and
 `public_evidence` completion on the cue gadgets remain to be done.
 
-## 5. Original owner notes — preserved verbatim
+## 5. Original owner notes — English translation
+
+Ambiguous wording is carried over rather than resolved. The glyphs `5§`, `5¨` and
+`5ª` are kept as imported because their meaning is still open (S11). The
+[Chinese original](originals/docs/15_daqiush_slam.md) decides any question about the
+owner's exact wording.
 
 ```text
-四、满贯叫牌
+IV. Slam bidding
 
-扣叫1：扣叫的花色有第二轮以上控制（A/K/单/缺），越过的未叫花色否认控制，每次扣叫承诺2点额外实力（如果可能有）。但同伴无上限叫品强迫扣叫，此种扣叫当然不保证任何额外实力。1. 立刻扣同伴长套必须是大牌（甚至可以Q），单缺留到5阶再扣。2. 叫完单张后立刻再扣原花色是缺门，不否认其他控制。对于低花将牌，3阶扣叫、4阶扣叫、4m三选一时，3阶扣叫弱（但强牌若有3阶花色控制也由3阶花色起步，除非进程特殊：1NT-2H-2S-3D这样的不稳定进程）；二选一时，4m弱。  
-扣叫2：不能越过关键花色控制（唯一未叫或敌方）。可以越过自己花色控制。明确强对弱、强牌可以越过控制去扣关键控制的上一个花色、弱牌只能示强一次则可以越过其他花色控制扣关键控制。  
-扣叫3：因故只有两门可扣，扣低的不保证控制。只有一门时，扣叫单纯表示满贯兴趣（区别于直接封局）[例如1S (3D) 4D; (2S) 3H 3S]，不承诺控制；若将牌也还模糊，扣叫可能是多义（可能要自己的将，也可能要同伴的将）；将牌为高花、空间紧张而有关键花色时，5M、越过4M扣叫分别否认/承诺控制，但敌方极配时改为弱/强（默认有控制），还有新花可扣时5M、敌花、新花分别为只缺控制、只缺总量、缺控制和总量。
-例：Q：19点6M322，其中3是Axx，希望看到这门单缺有满贯的牌怎么试探？A：引导希望对家主动扣叫这门，是不是单缺不清楚，后面可能还需要5M邀请总量。
-自愿加叫5M邀请将牌质量（三顶有二上6，三顶都有6阶扣叫）；自愿独叫5M满贯综合邀请；但若敌方叫一套，为要求一个敌花控制（见扣叫部分）
-逼叫性pass有时用于邀请满贯，包括下一口就是满贯、自己pass同伴加倍后自己改回。
-严肃3NT：若在3NT以下已经找到高花配合且已经建立逼局进程（或已找到9张配等不可能打3NT的进程），则3NT（H为将牌时改为3S，而3NT为S控制）为约定叫，表示要求同伴扣叫，此次扣叫后除非缺控制，否则发起人将再次扣叫查看情况。相应地，存在严肃3NT时的扣叫要求同伴只有在有额外实力时才继续扣叫。特例：自然体系1NT-2S/NT-3C/D-3NT=严肃性，后续开叫人低限4m、高限扣叫（见扣叫部分）。
-罗马关键张问叫：5NT：0、2或4个关键张，有一个有用的空门；6阶新花，表示1或3个关键张加一个有用的空门（空门低于将牌），6阶将牌表示1或3个关键张加一个有用的空门（空门高于将牌），答叫空门需要保证关键张、将牌Q不被误会，且答空门后同伴6阶新花均为答K而非问K；5ª若不为问Q，为转移至5NT——止叫或再叫6阶展示K。在4NT问叫后得到5NT/6X/6Y答叫，此时不再具体问将牌Q或边花K，任何再叫均为大满贯邀请（若越过某个花色，表示不需要该花色的K）。罗马关键张后直接再叫6阶低于将牌的花色为询问第三轮控制，但若为敌方花色则改为问止张。
-1NT-2C-2X-3m-3NT-4m-4NT是不逼叫的罗马关键张问叫。
-4NT问叫被干扰，空间允许时使用D0P1(P=+1,X=+2)，过高则DOPE
-除外关键张问叫：4S以上跳叫为缺门关键张问叫，所跳花色为缺门，要求同伴答其它花色的关键张（0/3，1/4无Q，1/4有Q，2无Q，2有Q）后续：得到0/3答叫，+1问Q，（5NT以下）+2问K；得到5NT以下的1/4答叫，+1问K（同伴缺门花色的A算作K）；得到5NT以上的答叫，任何再叫均为大满贯邀请（若越过某个花色，表示不需要该花色的K）。此种跳叫要求有相应阶数满贯把握。敌方联手示强后改为缺门满贯邀请。
-阻击关键张：2/3m阻击后，4om阻击关键张，答叫：0/1/1.5/2/2.5，0后加级问Q；4NT自然邀请
-示量邀请：不同于有将进程下的逼叫性问A，无将进程下，4NT为示量邀请6NT，是不逼叫的。同伴的再叫：pass=低限，5§=有未表示的额外牌型，对6NT有疑问，请同伴答A数量（14/03/2）；5¨-5ª=答A数量（14/03/2）。答A后，同伴5NT止叫，6阶花色对套（具体几张取决于叫牌进程）。一些进程下，直接示量邀请可能否认止张：1C(2C)4NT；2C2D(2S)4NT；1C1H2D4NT。存在逼叫的加叫，则4NT一律为示量邀请。
-对阻击争强单套满贯兴趣：按控制数加级试探满贯：1-，2，3，4+。对高花争强扣叫，按控制数加级试探满贯：4D，4M，4NT：3-4，5+有控制，5+无控制[4oM仍为自然]
-敌方示强后满贯叫牌的变化：同伴阻击争叫2M，4m仍为配合显示叫但取消满贯邀请；敌方示强，缺门关键张变为缺门满贯邀请
-双套关键张：14/03/25无/25低/25高/25有
-5NT可能的含义：选将牌、或问顶张（1/2/3或0/1/2）、或（同伴扣控制或5M后）第一轮控制齐全
-问A后邀请大满贯，越过的（更低）花色不要K，未达的（更高）花色未知是否要K所以有K只能反邀。
+Cue-bid 1: a cue-bid suit has second-round control or better (A/K/singleton/void); an unbid suit that is skipped denies control; each cue-bid promises 2 points of extra strength (if it is possible to have them). But when partner's unlimited call forces the cue-bid, that cue-bid of course guarantees no extra strength. 1. An immediate cue-bid of partner's long suit must be an honor (even Q is possible); a singleton/void waits until the five level to be cue-bid. 2. After showing a singleton, immediately cue-bidding the same suit again is a void and does not deny other controls. With a minor as trumps, in a three-way choice between a three-level cue-bid, a four-level cue-bid and 4m, the three-level cue-bid is weak (but a strong hand with control in a three-level suit also starts from the three-level suit, unless the auction is special: an unstable auction such as 1NT-2H-2S-3D); in a two-way choice, 4m is weak.  
+Cue-bid 2: you may not skip control of a critical suit (the only unbid suit, or the opponents'). You may skip control of your own suit. With a clearly strong hand opposite a weak one, the strong hand may skip controls to cue-bid the suit just below the critical control; a weak hand that has only one chance to show strength may skip other suit controls to cue-bid the critical control.  
+Cue-bid 3: when for some reason only two suits can be cue-bid, cue-bidding the lower does not guarantee control. When there is only one, the cue-bid simply shows slam interest (as distinct from placing game directly) [for example 1S (3D) 4D; (2S) 3H 3S] and does not promise control; if trumps are also still unclear, the cue-bid may have several meanings (perhaps wanting your own trumps, perhaps partner's). With a major as trumps, little room and a critical suit, 5M and a cue-bid past 4M respectively deny/promise control, but when the opponents have an extreme fit this changes to weak/strong (control assumed by default); when a new suit can still be cue-bid, 5M, the opponents' suit and a new suit respectively show: missing only control, missing only overall strength, missing both control and overall strength.
+Example: Q: With a 19-point 6M322 where the 3 is Axx, hoping for slam opposite a hand with a singleton/void in that suit, how do you probe? A: Steer partner towards voluntarily cue-bidding that suit; whether it is a singleton/void will not be clear, and 5M may still be needed later to invite on overall strength.
+A voluntary raise to 5M invites on trump quality (with two of the top three bid 6; with all of the top three there is a six-level cue-bid); a voluntary unilateral 5M is a general slam invitation; but if the opponents have bid a suit, it asks for a control in the opponents' suit (see the cue-bid section)
+A forcing pass is sometimes used to invite slam, including when the next bid would be slam, or passing and then pulling partner's double yourself.
+Serious 3NT: if a major fit has been found below 3NT and a game-forcing auction has been established (or an auction where 3NT cannot be played, such as after finding a 9-card fit), then 3NT (changed to 3S when H is trumps, with 3NT then showing S control) is conventional and asks partner to cue-bid; after this cue-bid, unless a control is missing, the initiator will cue-bid again to see how things stand. Correspondingly, a cue-bid when serious 3NT is available asks partner to continue cue-bidding only with extra strength. Special case: in the natural system 1NT-2S/NT-3C/D-3NT = serious; after that opener bids 4m with a minimum and cue-bids with a maximum (see the cue-bid section).
+Roman keycard ask: 5NT: 0, 2 or 4 keycards with a useful void; a new suit at the six level shows 1 or 3 keycards plus a useful void (the void being lower than trumps); six of the trump suit shows 1 or 3 keycards plus a useful void (the void being higher than trumps). Showing a void requires certainty that the keycards and the trump Q will not be misunderstood, and after a void answer all of partner's new suits at the six level show a K rather than ask for one; 5ª, if not asking for the Q, transfers to 5NT — to sign off or then to show a K at the six level. After 4NT has been answered 5NT/6X/6Y, the trump Q and side-suit Ks are no longer asked for specifically, and any further bid is a grand-slam invitation (if a suit is skipped, it shows that the K of that suit is not needed). Directly after Roman keycard, a further six-level bid in a suit below trumps asks for third-round control, but if it is the opponents' suit it asks for a stopper instead.
+1NT-2C-2X-3m-3NT-4m-4NT is a non-forcing Roman keycard ask.
+When 4NT is interfered with, use D0P1(P=+1,X=+2) if room permits, and DOPE if too high
+Exclusion keycard ask: a jump above 4S is a void keycard ask; the suit jumped in is void, and partner is asked to answer keycards in the other suits (0/3, 1/4 without Q, 1/4 with Q, 2 without Q, 2 with Q). Continuations: after a 0/3 answer, +1 asks for the Q, (below 5NT) +2 asks for Ks; after a 1/4 answer below 5NT, +1 asks for Ks (partner's A in the void suit counts as a K); after an answer above 5NT, any further bid is a grand-slam invitation (if a suit is skipped, it shows that the K of that suit is not needed). Such a jump requires confidence of slam at the corresponding level. After the opponents have jointly shown strength, it becomes a void-showing slam invitation.
+Preempt keycard: after a 2/3m preempt, 4om is preempt keycard; answers: 0/1/1.5/2/2.5; after 0, the next step asks for the Q; 4NT is a natural invitation
+Quantitative invitation: unlike the forcing ace ask in an auction with agreed trumps, in an auction without trumps 4NT is a quantitative invitation to 6NT and is not forcing. Partner's rebids: pass = minimum; 5§ = extra shape not yet shown, doubtful about 6NT, asks partner to answer the number of aces (14/03/2); 5¨-5ª = answers the number of aces (14/03/2). After the ace answer, partner's 5NT is a signoff and six-level suits look for a fit (how many cards exactly depends on the auction). In some auctions, a direct quantitative invitation may deny a stopper: 1C(2C)4NT; 2C2D(2S)4NT; 1C1H2D4NT. Where a forcing raise exists, 4NT is always a quantitative invitation.
+Slam interest in a single suit when competing over a preempt: probe for slam in steps by control count: 1-, 2, 3, 4+. For a competitive cue-bid over a major, probe for slam in steps by control count: 4D, 4M, 4NT: 3-4, 5+ with control, 5+ without control [4oM is still natural]
+Changes to slam bidding after the opponents show strength: over partner's preemptive 2M overcall, 4m is still a fit-showing bid but no longer invites slam; when the opponents show strength, void keycard becomes a void-showing slam invitation
+Two-suit keycard: 14/03/25 none/25 low/25 high/25 have
+Possible meanings of 5NT: choose trumps, or ask for top honors (1/2/3 or 0/1/2), or (after partner cue-bids a control or bids 5M) all first-round controls held
+When inviting a grand slam after asking for aces: the K of a skipped (lower) suit is not needed; for a (higher) suit not yet reached it is unknown whether the K is needed, so holding that K you can only counter-invite.
 ```
 
 ## Implementation notes — Voidwood and grand-slam acceptance
 
-Voidwood（缺门关键张） replaces the old prefix-specific exclusion gadget. The
+Voidwood (void keycard ask) replaces the old prefix-specific exclusion gadget. The
 profile registers `voidwood`; new meanings and state use `voidwood_ask`,
 `voidwood_answer`, and method `voidwood`.
 

@@ -367,7 +367,7 @@ def grand_accept_applies(ctx, trump, void, ask):
 class Voidwood(Gadget):
     id = 'voidwood'
     namespace = 'daqiush_2over1'
-    name = 'Voidwood（缺门关键张）'
+    name = 'Voidwood (void keycard ask)'
     author = Author('Daqiush')
 
     def build(self):

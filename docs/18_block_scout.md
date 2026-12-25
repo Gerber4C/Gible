@@ -277,10 +277,10 @@ Legacy reports without this metadata remain readable with
 `coverage.north.schema_status="legacy"`; no strata or modes are invented for
 them.
 
-The four finding filters are: **TD**, no supported next call; **丢**, a game
+The four finding filters are: **TD**, no supported next call; **LOSE**, a game
 or slam is available more than the configured share of comparable DDS boards
-but was not bid; **宕**, the chosen contract fails more than the configured
-share; and **错**, the chosen game's completion probability divided by the best
+but was not bid; **SET**, the chosen contract fails more than the configured
+share; and **WRONG**, the chosen game's completion probability divided by the best
 alternative game's completion probability falls below the configured ratio
 while the best alternative also clears its own floor. Comparable hands have
 the same named-suit shapes and each seat's complete HCP and K–R spans stay

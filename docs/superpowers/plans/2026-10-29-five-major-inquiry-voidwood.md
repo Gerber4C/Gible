@@ -433,7 +433,7 @@ Test that:
 - new meanings/state emit `voidwood_ask`, `voidwood_answer`, and method
   `voidwood` only;
 - the gadget/profile description visible to explanations is exactly
-  `Voidwood（缺门关键张）`;
+  `Voidwood (void keycard ask)`;
 - an old serialized state may replay through a read-only alias if an existing
   persisted-report fixture requires it;
 - the transfer examples still work;
@@ -568,7 +568,7 @@ Document:
 - simulation → deterministic → TD selection order;
 - every trump-setting and final-placement call;
 - Voidwood's confirmed-trump requirement;
-- the public label `Voidwood（缺门关键张）`;
+- the public label `Voidwood (void keycard ask)`;
 - the one-level-jump-at-`4S`-or-higher definition;
 - four effective keycards and the three-of-four small-slam safety threshold;
 - the diamond-trump/club-void `5C` example;

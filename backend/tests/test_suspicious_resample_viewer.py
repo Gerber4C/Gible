@@ -39,7 +39,7 @@ class SuspiciousResampleViewerTests(unittest.TestCase):
             }],
         }
         html = render_html(report)
-        self.assertIn('打错局', html)
+        self.assertIn('Wrong game', html)
         self.assertIn('alternative_game_rates', html)
         self.assertIn('const wrongGame=flag==="wrong_game";', html)
         self.assertIn('"RATIO "+Number(v).toFixed(2)', html)
@@ -82,7 +82,7 @@ class SuspiciousResampleViewerTests(unittest.TestCase):
             }],
         }
         html = render_html(report)
-        for expected in ('lang="zh-CN"', 'id="group-search"',
+        for expected in ('lang="en"', 'id="group-search"',
                          'id="status-filter"', 'id="group-list"',
                          'id="group-detail"', 'id="report-data"'):
             self.assertIn(expected, html)

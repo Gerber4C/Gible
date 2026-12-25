@@ -94,6 +94,10 @@ When Meow Li gives new design information, update the document that owns that to
   - Seeded batch discovery of blocked auctions, condition filters, and rare
     high-HCP test strata. Defines the stage-1 report handed to later review.
 
+- `docs/originals/`
+  - Unchanged pre-translation copies of documents that contained Chinese text.
+  - Kept for recovery and for checking the owner's exact wording; not maintained.
+
 The legacy Meow 2/1 fixture suite and its generated companion were removed;
 maintained regression tests now live under `backend/tests/`.
 

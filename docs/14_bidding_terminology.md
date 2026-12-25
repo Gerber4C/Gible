@@ -7,6 +7,9 @@ This glossary records explicitly supplied definitions. Definitions that can vary
 between profiles must retain their scope. A term is not permission to substitute
 an approximate numeric test without the profile author's confirmation.
 
+The owner's Chinese terms stay beside their English equivalents because the owner
+uses them when supplying agreements.
+
 ## Confirmed vocabulary
 
 | Term | Owner's definition | Scope / caution |
@@ -15,7 +18,7 @@ an approximate numeric test without the profile author's confirmation.
 | M / m | A major (H or S) / a minor (C or D) | Read relative to the suit named in the current auction. |
 | oM / om | The other major / the other minor | If the reference suit is H, oM is S; if it is C, om is D. Always identify the reference suit before expanding a call. |
 | 硬点 / hard values | Many A/K, few Q/J, concentrated honors | Daqiush: qualitative definition confirmed; exact predicate not yet specified. |
-| 14+ / 17− / 点力软 | Evaluate using K-R | Daqiush has approved provisional opening cutoffs in its profile notes; these are not universal thresholds. |
+| 14+ / 17− / 点力软 (soft values) | Evaluate using K-R | Daqiush has approved provisional opening cutoffs in its profile notes; these are not universal thresholds. |
 | 绝对高限 / absolute maximum | Raw HCP minus the confirmed Q/J wastage deductions; 16 remaining with four trumps or 15 with five | Daqiush: see the exact formula and positive examples in the profile notes; independent of opening K-R cutoffs. |
 | 扣叫 / cue bid | Meaning depends on the active auction branch | Daqiush: normally a second-round-or-better control, but forced, space-limited, partner-suit and other explicit exceptions apply; see slam notes. |
 | 临界 / borderline | Calibration label requiring an explicit action before execution | Do not silently convert or randomize. The owner subsequently resolved B/D to no 1NT; they are no longer pending borderline cases. |
@@ -77,13 +80,13 @@ model; this does not assert that singleton honors are never wasted in play.
 ## Awaiting precise definitions for Daqiush 2/1
 
 - 好套 (good suit): holdings, length, or an approved evaluator/test.
-- 硬点 (hard points): executable thresholds for the confirmed qualitative definition.
+- 硬点 (hard values): executable thresholds for the confirmed qualitative definition.
 - 废点 / 无废点 (wasted points / no wasted points): suit/holding context.
-- 14+ / 17− / 点力很软 outside the approved initial 1NT cutoffs: contextual boundaries.
-- 低限 / 非低限 / 高限: ranges and qualitative boundary rules; absolute maximum for four/five-card support is now defined separately.
-- 有大牌非单张大牌: exact supported-suit length/holding requirement.
-- QT以上: exact stopper holding/length for the specified auction branch.
-- 全控制: which first-/second-round controls, and which suits must qualify.
+- 14+ / 17− / 点力很软 (very soft values) outside the approved initial 1NT cutoffs: contextual boundaries.
+- 低限 / 非低限 / 高限 (minimum / non-minimum / maximum): ranges and qualitative boundary rules; absolute maximum for four/five-card support is now defined separately.
+- 有大牌非单张大牌 (has an honor, but not a singleton honor): exact supported-suit length/holding requirement.
+- QT以上 (QT or better): exact stopper holding/length for the specified auction branch.
+- 全控制 (all controls): which first-/second-round controls, and which suits must qualify.
 
 See [Daqiush 2/1 notes](13_daqiush_2over1.md) for the source and clarification
 register. Existing general Axiom behavior remains documented in

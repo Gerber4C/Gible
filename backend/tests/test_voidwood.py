@@ -114,7 +114,7 @@ class VoidwoodProfileTests(unittest.TestCase):
         self.assertIn('voidwood', ids)
         self.assertNotIn('exclusion_keycard', ids)
         gadget = next(g for g in self.profile.gadgets if g.id == 'voidwood')
-        self.assertEqual(gadget.name, 'Voidwood（缺门关键张）')
+        self.assertEqual(gadget.name, 'Voidwood (void keycard ask)')
 
     def test_confirmed_diamond_state_from_two_auction_families(self):
         spade_route = '1NP2HP2SP3DP3HP'

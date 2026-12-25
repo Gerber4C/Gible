@@ -13,10 +13,10 @@ import {
 } from "../lib/ivScanner.js";
 
 const CATEGORY = {
-  block: { title: "裁 / TD", detail: "Auction has no supported next call" },
-  missed: { title: "丢 / LOSE", detail: "Game or slam was available" },
-  down: { title: "宕 / SET", detail: "Selected contract sets too often" },
-  wrong: { title: "错 / WRONG", detail: "chosen / best-other success ratio below threshold" },
+  block: { title: "TD", detail: "Auction has no supported next call" },
+  missed: { title: "LOSE", detail: "Game or slam was available" },
+  down: { title: "SET", detail: "Selected contract sets too often" },
+  wrong: { title: "WRONG", detail: "chosen / best-other success ratio below threshold" },
 };
 const FLAG = {
   contract_failure: "SET · chosen contract fails",
@@ -32,11 +32,11 @@ const OVERVIEW_PAGE_SIZE = 100;
 const pct = (value) => value == null ? "—" : `${(value * 100).toFixed(0)}%`;
 
 const THRESHOLD_CONTROLS = [
-  { key: "set", label: "SET 宕 failure", min: 0.4, max: 0.8, step: 0.01,
+  { key: "set", label: "SET failure", min: 0.4, max: 0.8, step: 0.01,
     inputStep: 0.01, unit: "percent" },
-  { key: "missed", label: "LOSE 丢 availability", min: 0.1, max: 0.5, step: 0.01,
+  { key: "missed", label: "LOSE availability", min: 0.1, max: 0.5, step: 0.01,
     inputStep: 0.01, unit: "percent" },
-  { key: "wrong", label: "WRONG 错 success ratio", min: 0.5, max: 1, step: 0.01,
+  { key: "wrong", label: "WRONG success ratio", min: 0.5, max: 1, step: 0.01,
     inputStep: 0.01, unit: "ratio" },
   { key: "wrongFloor", label: "WRONG best-other floor", min: 0.2, max: 0.6,
     step: 0.01, inputStep: 0.01, unit: "percent" },
@@ -662,7 +662,7 @@ function ProcessView({ processes, thresholds, selectedKey, onSelect, search, onS
         e("section", { className: "iv-primary-inspect" },
           e("div", { className: "iv-primary-inspect-head" },
             e("h3", null, primary
-              ? `PRIMARY #${primary.label} · 全部匹配牌加权汇总`
+              ? `PRIMARY #${primary.label} · weighted summary of all matching hands`
               : "PRIMARY HAND"),
             e("span", null, primary
               ? `${primary.partner_count ?? 0} partner hands · `
@@ -671,7 +671,7 @@ function ProcessView({ processes, thresholds, selectedKey, onSelect, search, onS
           primary && primaryMetricCards(primary, thresholds),
           primary && e("section", { className: "iv-partner-panel" },
             e("div", { className: "iv-partner-panel-head" },
-              e("h4", null, `同伴实例 ${activePartnerIndex + 1} / ${partners.length}`),
+              e("h4", null, `Partner hand ${activePartnerIndex + 1} / ${partners.length}`),
               e("div", { className: "iv-partner-nav" },
                 e("button", {
                   type: "button", "aria-label": "Previous partner hand",
@@ -1151,7 +1151,7 @@ export function IVScanner({ profileId }) {
             className: view === "process-overview" ? "active" : "",
             "aria-pressed": view === "process-overview",
             onClick: () => { setView("process-overview"); setCategory("all"); },
-          }, "Process · Overview 总览"),
+          }, "Process · Overview"),
           e("button", {
             type: "button",
             className: view === "cell-findings" ? "active" : "",
@@ -1163,7 +1163,7 @@ export function IVScanner({ profileId }) {
             className: view === "cell-overview" ? "active" : "",
             "aria-pressed": view === "cell-overview",
             onClick: () => { setView("cell-overview"); setCategory("all"); },
-          }, "Cell · Overview 总览"),
+          }, "Cell · Overview"),
         ),
         e("div", { className: "iv-categories" },
           Object.entries(CATEGORY).map(([key, item], index) => e("button", {

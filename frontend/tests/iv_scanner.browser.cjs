@@ -33,16 +33,16 @@ async function setRange(page, label, value) {
     await page.waitForLoadState("networkidle");
     await page.getByRole("button", { name: "IV Scanner" }).click();
     await expect(page.getByRole("heading", { name: "IV Scanner" })).toBeVisible();
-    await expect(page.locator(".iv-category-block > span").first()).toHaveText("01 / 裁 / TD");
-    await expect(page.locator(".iv-category-missed > span").first()).toHaveText("02 / 丢 / LOSE");
-    await expect(page.locator(".iv-category-down > span").first()).toHaveText("03 / 宕 / SET");
-    await expect(page.locator(".iv-category-wrong > span").first()).toHaveText("04 / 错 / WRONG");
+    await expect(page.locator(".iv-category-block > span").first()).toHaveText("01 / TD");
+    await expect(page.locator(".iv-category-missed > span").first()).toHaveText("02 / LOSE");
+    await expect(page.locator(".iv-category-down > span").first()).toHaveText("03 / SET");
+    await expect(page.locator(".iv-category-wrong > span").first()).toHaveText("04 / WRONG");
     await expect(page.locator(".iv-category-block strong")).toHaveText("232", { timeout: 30000 });
     await expect(page.locator(".iv-category-missed strong")).toHaveText("264");
     await expect(page.locator(".iv-category-down strong")).toHaveText("60");
     await expect(page.locator(".iv-category-wrong strong")).toHaveText("3");
 
-    await page.getByRole("button", { name: "Overview · 总览" }).click();
+    await page.getByRole("button", { name: "Process · Overview" }).click();
     await expect(page.locator(".iv-pager")).toContainText("Page 1 / 8");
     await expect(page.locator(".iv-case")).toHaveCount(100);
     await expect(page.locator(".iv-tag-clean").first()).toBeVisible();
@@ -62,7 +62,7 @@ async function setRange(page, label, value) {
     await page.screenshot({ path: path.resolve(__dirname, "../../reports/block_scans/iv-scanner-preview.png") });
 
     const downBefore = Number(await page.locator(".iv-category-down strong").textContent());
-    await setRange(page, "SET 宕 failure", 0.7);
+    await setRange(page, "SET failure", 0.7);
     const downAfter = Number(await page.locator(".iv-category-down strong").textContent());
     if (!(downAfter < downBefore)) {
       throw new Error(`raising SET threshold did not reduce findings: ${downBefore} -> ${downAfter}`);
