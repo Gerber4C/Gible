@@ -1,3 +1,5 @@
+import { t, translateMessage } from "./i18n.js";
+
 export function parseAuction(text) {
   const value = String(text || "").toUpperCase().replace(/\s+/g, "");
   const calls = [];
@@ -95,14 +97,14 @@ export function rankLabel(rank) {
 export function meaningText(result) {
   const meaning = result?.public_meaning?.meaning ?? {};
   const parts = [meaning.action_type, meaning.target_suit].filter(Boolean);
-  return parts.length ? parts.join(" / ") : "No public meaning";
+  return parts.length ? parts.join(" / ") : t("No public meaning");
 }
 
 export function logicHint(record) {
-  const seat = seatName(record?.seat);
+  const seat = t(seatName(record?.seat));
   const call = callLabel(record?.call);
   const explanation = record?.explanation;
-  if (!explanation) return `${seat}: ${call}\nAutomatic opponent call in the local simulator.`;
+  if (!explanation) return `${seat}: ${call}\n${t("Automatic opponent call in the local simulator.")}`;
 
   const meaning = explanation.public_meaning?.meaning ?? {};
   const origin = explanation.public_meaning?.origin ?? {};
@@ -113,37 +115,41 @@ export function logicHint(record) {
   const lines = [`${seat}: ${call}`];
 
   const action = meaning.action_type || meaning.action || "";
-  if (action) lines.push(`Meaning: ${humanize(action)}${meaning.target_suit ? `, ${suitWord(meaning.target_suit)}` : ""}`);
-  if (meaning.alertable) lines.push("Alert: yes");
+  if (action) lines.push(t("Meaning: {meaning}", {
+    meaning: [t(humanize(action)), meaning.target_suit && t(suitWord(meaning.target_suit))].filter(Boolean).join(", ") }));
+  if (meaning.alertable) lines.push(t("Alert: yes"));
   if (origin.gadget_id || origin.object_id) {
-    lines.push(`Origin: ${[origin.gadget_id, origin.object_id].filter(Boolean).join(" / ")}`);
+    lines.push(t("Origin: {origin}", { origin: [origin.gadget_id, origin.object_id].filter(Boolean).join(" / ") }));
   }
-  if (policy.object_id) lines.push(`Policy: ${policy.object_id}`);
-  if (compared.length > 1) lines.push(`Compared: ${compared.join(", ")}`);
+  if (policy.object_id) lines.push(t("Policy: {policy}", { policy: policy.object_id }));
+  if (compared.length > 1) lines.push(t("Compared: {calls}", { calls: compared.join(", ") }));
   lines.push(...axiomSummary(explanation.axioms));
-  if (diagnostics.length) lines.push(`Diagnostics: ${diagnostics.join("; ")}`);
+  if (diagnostics.length) lines.push(t("Diagnostics: {text}", {
+    text: diagnostics.map((line) => translateMessage(line)).join("; ") }));
   return lines.join("\n");
 }
 
 export function axiomSummary(axioms) {
   if (!axioms) return [];
   const lines = [];
-  const obligations = (axioms.obligations ?? []).map((item) => humanize(item.kind)).filter(Boolean);
-  lines.push(`Axioms: ${obligations.length ? obligations.join(", ") : "no active obligations"}`);
+  const obligations = (axioms.obligations ?? []).map((item) => t(humanize(item.kind))).filter(Boolean);
+  lines.push(t("Axioms: {obligations}", {
+    obligations: obligations.length ? obligations.join(", ") : t("no active obligations") }));
   for (const error of axioms.errors ?? []) {
-    lines.push(`Axiom error: ${[error.code, error.message].filter(Boolean).join(" — ")}`);
-    if (error.origin?.qualified_id) lines.push(`Rule: ${error.origin.qualified_id}`);
-    if (error.origin?.source_paths?.length) lines.push(`Source: ${error.origin.source_paths.join(", ")}`);
+    lines.push(t("Axiom error: {error}", {
+      error: [error.code, translateMessage(error.message)].filter(Boolean).join(" — ") }));
+    if (error.origin?.qualified_id) lines.push(t("Rule: {rule}", { rule: error.origin.qualified_id }));
+    if (error.origin?.source_paths?.length) lines.push(t("Source: {paths}", { paths: error.origin.source_paths.join(", ") }));
   }
   if (axioms.quality) {
     const quality = axioms.quality;
-    const details = [typeof quality.good === "boolean" ? (quality.good ? "good" : "needs review") : "",
+    const details = [typeof quality.good === "boolean" ? (quality.good ? t("good") : t("needs review")) : "",
       typeof quality.kr_points === "number" ? `K–R ${quality.kr_points}` : "",
       typeof quality.hcp === "number" ? `HCP ${quality.hcp}` : "",
-      typeof quality.score === "number" ? `quality difference ${quality.score}` : ""].filter(Boolean);
-    if (details.length) lines.push(`Axiom quality: ${details.join(", ")}`);
+      typeof quality.score === "number" ? t("quality difference {score}", { score: quality.score }) : ""].filter(Boolean);
+    if (details.length) lines.push(t("Axiom quality: {details}", { details: details.join(", ") }));
   }
-  if (axioms.rejected?.length) lines.push(`Axioms rejected ${axioms.rejected.length} candidate(s).`);
+  if (axioms.rejected?.length) lines.push(t("Axioms rejected {count} candidate(s).", { count: axioms.rejected.length }));
   return lines;
 }
 

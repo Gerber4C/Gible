@@ -1,5 +1,6 @@
 import { React, e } from "../ui/react.js";
 import { highlightCode } from "../lib/bsl.js";
+import { t, translateMessage } from "../lib/i18n.js";
 
 export function CodeEditor({ content, path, diagnostics, onChange }) {
   const [scroll, setScroll] = React.useState({ top: 0, left: 0 });
@@ -30,7 +31,7 @@ export function CodeEditor({ content, path, diagnostics, onChange }) {
           value: content,
           spellCheck: false,
           wrap: "off",
-          "aria-label": "Code editor",
+          "aria-label": t("Code editor"),
           onScroll: handleScroll,
           onChange: (event) => onChange(event.target.value),
         }),
@@ -46,13 +47,14 @@ function EditorDiagnosticsBar({ diagnostics }) {
   const firstDiagnostic = diagnostics[0];
 
   return e("div", { className: diagnostics.length ? "editor-diagnostics-bar active" : "editor-diagnostics-bar" },
-    e("span", { className: "editor-mode-label" }, "Source"),
+    e("span", { className: "editor-mode-label" }, t("Source")),
     diagnostics.length
       ? e(React.Fragment, null,
-          e("strong", null, `${errors.length} error${errors.length === 1 ? "" : "s"}`),
-          e("span", null, `${warnings.length} warning${warnings.length === 1 ? "" : "s"}`),
-          firstDiagnostic && e("span", null, `Line ${firstDiagnostic.line}: ${firstDiagnostic.message}`),
+          e("strong", null, errors.length === 1 ? t("1 error") : t("{count} errors", { count: errors.length })),
+          e("span", null, warnings.length === 1 ? t("1 warning") : t("{count} warnings", { count: warnings.length })),
+          firstDiagnostic && e("span", null, t("Line {line}: {message}", {
+            line: firstDiagnostic.line, message: translateMessage(firstDiagnostic.message) })),
         )
-      : e("span", null, "No syntax issues detected"),
+      : e("span", null, t("No syntax issues detected")),
   );
 }

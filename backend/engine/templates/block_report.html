@@ -65,6 +65,9 @@
     }
     .search::placeholder { color: #b7cec3; }
     .search:focus { border-color: #b1dfc4; box-shadow: 0 0 0 3px #a6d8ba22; }
+    .language-switch { display: flex; gap: 4px; padding: 0 8px 18px; }
+    .language-switch button { flex: 1; padding: 6px 2px; border-radius: 8px; border: 1px solid #ffffff28; color: #bed8cc; background: transparent; font-size: 12px; }
+    .language-switch button.active { background: #def1e3; color: var(--deep); border-color: #def1e3; font-weight: 700; }
     .segments { display: flex; gap: 4px; padding: 0 8px 16px; }
     .mode-switch { display: flex; gap: 6px; padding: 0 8px 18px; }
     .mode-switch button { flex: 1; padding: 9px 5px; border-radius: 8px; border: 1px solid #ffffff36; color: #d9e9dd; background: transparent; font-weight: 700; }
@@ -175,6 +178,7 @@
   <div class="shell">
     <aside class="rail" aria-label="TD auction list">
       <div class="brand"><div class="brand-mark">G</div><div><div class="brand-name">Gible</div><div class="brand-sub">Bidding audit deck</div></div></div>
+      <div class="language-switch" role="group" aria-label="Language"><button type="button" data-language="en" lang="en">English</button><button type="button" data-language="zh" lang="zh-CN">中文</button></div>
       <div id="mode-switch" class="mode-switch" hidden><button class="active" type="button" data-mode="blocked">TD</button><button type="button" data-mode="tree">Auction tree</button><button type="button" data-mode="suspicious">Suspicious</button><button type="button" data-mode="all">All deals</button></div>
       <div class="rail-heading"><strong id="rail-title">TD auctions</strong><span id="point-total"></span></div>
       <div class="search-wrap"><input id="search" class="search" type="search" placeholder="Search deal number, call or seat" aria-label="Search deals"></div>
@@ -205,9 +209,150 @@
   </div>
   <script>
     const REPORT = __BLOCK_REPORT_JSON__;
+    // Interface text is written in English and looked up here for Chinese.
+    // Bidding diagnostics from the engine are shown as recorded.
+    const ZH = {
+      "Language": "语言",
+      "TD report · Gible": "TD 报告 · Gible",
+      "TD auction list": "TD 进程列表",
+      "Auction tree": "进程树",
+      "Suspicious": "可疑",
+      "All deals": "全部牌例",
+      "TD auctions": "TD 进程",
+      "Search deal number, call or seat": "搜索牌号、叫牌或座位",
+      "Search deals": "搜索牌例",
+      "Sample type": "样本类型",
+      "All": "全部",
+      "Ordinary": "普通",
+      "Rare": "稀有",
+      "This report keeps the original deal seed and the full auction trace of every deal. The rare stratum is a deliberately weighted test sample.": "本报告保留原始发牌种子与每副牌的完整叫牌轨迹。稀有层是人为加权的测试样本。",
+      "Bidding audit deck": "叫牌检查",
+      "Gible / Auction diagnostics": "Gible / 叫牌诊断",
+      "TD deal atlas": "TD 牌例图谱",
+      "Scan summary": "扫描摘要",
+      "Previous deal": "上一副牌",
+      "Next deal": "下一副牌",
+      "All four hands": "四家手牌",
+      "Auction": "叫牌进程",
+      "TD diagnosis": "TD 诊断",
+      "This is test evidence: a TD does not mean the hand should make any particular call. Check the system documents next, then decide how to add the rule.": "这是一份测试证据：TD 不等于该牌应叫某一口。下一步须核对体系文件，再决定如何补规则。",
+      "North": "北家",
+      "East": "东家",
+      "South": "南家",
+      "West": "西家",
+      "Rare HCP stratum": "稀有点力层",
+      "Ordinary random stratum": "普通随机层",
+      "Profile": "体系",
+      "seed {seed}": "种子 {seed}",
+      "opening {call}": "指定开叫 {call}",
+      "all openings": "全部开叫",
+      "Auction results for constrained deals": "定向发牌叫牌结果",
+      "North and South bid automatically from their own hands and the selected system; East and West pass. Shape, HCP and K–R are dealt within the specified ranges.": "南北两家按各自手牌与所选体系自动叫牌；东西两家不叫。牌型、HCP 和 K–R 均按指定区间发牌。",
+      "Deals dealt": "已发牌",
+      "Auctions completed": "完成叫牌",
+      "TD deals": "TD 牌例",
+      "Call limit reached": "达到叫牌上限",
+      "Distinct TD auctions": "不同 TD 进程",
+      "South HCP {hcp} · longest suit {longest} · two longest suits {two}": "南家 HCP {hcp} · 最长套 {longest} · 两门最长 {two}",
+      "Auction scan atlas": "叫牌扫描图谱",
+      "North always opens 1NT; South is dealt by HCP and shape quotas. Alert rules: SET > 60%; only when best-other > 40% evaluate chosen / best-other success probability ratio < 0.8.": "北家统一开叫 1NT；南家按点力和牌型配额发牌。警报规则：SET > 60%；只有最佳替代定约成功率 > 40% 才评估所选定约与最佳替代定约的成功率之比 < 0.8。",
+      "N/S pairs": "南北牌组",
+      "HCP × shape cells": "点力 × 牌型格子",
+      "TD pairs": "TD 牌组",
+      "Suspicious deals": "可疑牌例",
+      "Suspicious classes": "可疑类别",
+      "Too little class evidence": "同类证据不足",
+      "DDS boards solved": "DDS 发牌求解",
+      "Deal attempts": "发牌尝试",
+      "Matching auctions": "符合条件的叫牌",
+      "Rare stratum attempts / matches": "稀有层尝试 / 匹配",
+      "Suspicious auction tree": "可疑进程树",
+      "No matching TD auctions.": "没有匹配的 TD 进程。",
+      "{count} deals": "{count} 副",
+      "LIMIT": "上限",
+      "PASSOUT": "流局",
+      "Limit reached": "达到上限",
+      "Complete": "完成",
+      "Deals {deals} · HCP and K–R each within 2": "牌号 {deals} · HCP/K–R 各差 ≤2",
+      "TD: {seat} · first seen at deal {trial}": "TD：{seat} · 第 {trial} 副首次出现",
+      "TD: {seat} · ordinary {natural} / rare {rare}": "TD：{seat} · 普通 {natural} / 稀有 {rare}",
+      "Dealer": "发牌人",
+      "{shape} shape": "{shape} 牌型",
+      "{count} calls made": "{count} 口已叫",
+      "Reason for stopping": "停止原因",
+      "Auction result": "叫牌结果",
+      "Passed out": "流局",
+      "The auction reached the configured maximum number of calls": "叫牌达到设定的最大口数",
+      "Final contract {contract}": "最终定约 {contract}",
+      "All four players passed; passed out": "四家不叫，流局",
+      "This report only runs automatic bidding; it includes no DDS contract analysis.": "本报告只运行自动叫牌，没有进行 DDS 定约分析。",
+      "Contract bid: SET > 60%": "所叫定约 SET > 60%",
+      "Wrong game: chosen / best-other success probability ratio < 0.8 (only when best-other > 40%)": "打错局：所选定约与最佳替代定约的成功率之比 < 0.8（仅最佳替代定约成功率 > 40%）",
+      "A makeable game was not bid": "有可打成局却未叫到",
+      "A makeable small slam was not bid": "有可打小满贯却未叫到",
+      "A makeable grand slam was not bid": "有可打大满贯却未叫到",
+      "DDS suspicion indicators": "DDS 可疑指标",
+      "{pairs} N/S pairs in class · {boards} DDS boards solved": "同类 {pairs} 组南北牌 · {boards} 副 DDS 求解",
+      "RATIO {ratio}": "比值 {ratio}",
+      "Makeable alternative games: {games}. These may overlap on the same board.": "可成的替代局：{games}。各项可能在同一副牌上重叠。",
+      "A class means each hand has exactly the same four suit lengths, and each hand differs by no more than 2 in both HCP and K–R. DDS double-dummy results are for screening only and do not represent success rates at the table.": "同类指两家各自的四门张数完全相同，且两家各自的 HCP 与 K–R 点力差距均不超过 2。DDS 双明手结果仅供筛查，不能代表实战打牌成功率。",
+      "This case has only 1 independent N/S pair; the percentages come from several E/W completions of that pair, so the evidence is thin.": "本例只有 1 组独立南北牌；百分比来自这组牌的多次东西补全，证据较薄。",
+      "{seat} to call; the auction stopped": "{seat}轮到叫牌，进程停止",
+      "No further diagnostic text.": "没有进一步的诊断文本。",
+      "No deals saved for this auction": "此进程尚无保存的牌例",
+      "No matching deals": "没有匹配的牌例",
+      "The scan report kept the count for this TD auction but not its hands. Raise --max-cases when you scan again.": "扫描报告保留了这个 TD 进程的次数，但未保存对应手牌。重新扫描时提高 --max-cases。",
+      "Adjust the filters on the left, or use the scanner to generate a report that contains TDs.": "调整左侧筛选条件，或使用扫描器生成含 TD 的报告。",
+      "Deal {deal} · trial {trial} · dealer {seat} · ": "牌号 {deal} · 第 {trial} 次发牌 · {seat}发牌 · ",
+      "This report records the results of automatic North/South bidding; East and West pass. It did not run DDS and does not assess contract success rates.": "这份报告记录南北两家自动叫牌的结果；东西两家不叫。它没有运行 DDS，也不评估定约完成率。",
+      "Suspicion rates help locate auctions that need review. Samples are dealt by deliberate quotas and DDS is a double-dummy proxy, so real success rates cannot be inferred directly.": "可疑率用于定位需要复核的叫牌进程。样本由人为配额发牌，DDS 为双明手代理结果；不能直接推断真实牌局胜率。"
+    };
+    const LANGUAGE_KEY = 'gible.language';
+    let language = (() => {
+      let saved = null;
+      try { saved = localStorage.getItem(LANGUAGE_KEY); } catch (_error) { /* use the browser language */ }
+      return saved === 'en' || saved === 'zh' ? saved : /^zh\b/i.test(navigator.language || '') ? 'zh' : 'en';
+    })();
+    const t = (source, values = {}) => (language === 'zh' && Object.hasOwn(ZH, source) ? ZH[source] : source)
+      .replace(/\{(\w+)\}/g, (placeholder, name) => Object.hasOwn(values, name) ? String(values[name]) : placeholder);
+    // Remember the page's fixed English text so the switch works in both directions.
+    const fixedText = [];
+    {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (node.nodeType === Node.TEXT_NODE) {
+          const source = node.data.trim();
+          if (Object.hasOwn(ZH, source)) fixedText.push(() => { node.data = t(source); });
+        } else for (const name of ['aria-label', 'placeholder']) {
+          const source = node.getAttribute(name);
+          if (source && Object.hasOwn(ZH, source)) fixedText.push(() => node.setAttribute(name, t(source)));
+        }
+      }
+    }
+    const pageTitle = document.title;
+    function applyLanguage() {
+      document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+      document.title = t(pageTitle);
+      for (const update of fixedText) update();
+      for (const button of document.querySelectorAll('[data-language]')) {
+        button.classList.toggle('active', button.dataset.language === language);
+        button.setAttribute('aria-pressed', String(button.dataset.language === language));
+      }
+    }
+    function onLanguageChange(render) {
+      for (const button of document.querySelectorAll('[data-language]')) button.addEventListener('click', () => {
+        language = button.dataset.language;
+        try { localStorage.setItem(LANGUAGE_KEY, language); } catch (_error) { /* lasts for this visit */ }
+        applyLanguage();
+        render();
+      });
+    }
+    applyLanguage();
     (() => {
       const seats = ['n','e','s','w'];
-      const names = {n:'North', e:'East', s:'South', w:'West'};
+      const seatNames = {n:'North', e:'East', s:'South', w:'West'};
+      const nameOf = seat => seatNames[seat] ? t(seatNames[seat]) : seat;
       const suitSymbols = {S:'♠', H:'♥', D:'♦', C:'♣'};
       const points = REPORT.block_points || [];
       const cases = REPORT.cases || [];
@@ -254,7 +399,7 @@
         return result;
       };
       const handHcp = parts => Object.values(parts).join('').split('').reduce((sum, rank) => sum + ({A:4,K:3,Q:2,J:1}[rank] || 0), 0);
-      const stratumName = value => value === 'rare_hcp' ? 'Rare HCP stratum' : 'Ordinary random stratum';
+      const stratumName = value => t(value === 'rare_hcp' ? 'Rare HCP stratum' : 'Ordinary random stratum');
       const caseKey = item => `${item.blocked?.auction || item.auction}|${item.blocked?.seat || ''}`;
       const available = point => state.mode === 'suspicious' || state.mode === 'tree' ? point.cases : state.mode === 'all' ? [point.case] :
         cases.filter(item => caseKey(item) === keyOf(point) && (state.stratum === 'all' || item.stratum === state.stratum));
@@ -276,27 +421,28 @@
         }
         if (state.stratum !== 'all' && !(point.strata && point.strata[state.stratum])) return false;
         const query = state.query.replace(/\s/g, '').toUpperCase();
-        return !query || point.auction.toUpperCase().includes(query) || readable(point.auction).replace(/\s/g, '').toUpperCase().includes(query) || names[point.seat].includes(state.query);
+        return !query || point.auction.toUpperCase().includes(query) || readable(point.auction).replace(/\s/g, '').toUpperCase().includes(query) || nameOf(point.seat).includes(state.query);
       });
       function metric(value, label, warning=false) {
         const box = elt('div', 'metric' + (warning ? ' warning' : ''));
-        box.append(elt('span','value',value), elt('span','label',label));
+        box.append(elt('span','value',value), elt('span','label',t(label)));
         return box;
       }
       function setupSummary() {
         const summary = REPORT.summary || {};
-        byId('profile-line').textContent = `${REPORT.profile?.name || REPORT.profile?.id || 'Profile'} · seed ${REPORT.seed ?? '—'} · ${REPORT.filters?.opening ? 'opening ' + readable(REPORT.filters.opening) : 'all openings'}`;
+        const profileLabel = `${REPORT.profile?.name || REPORT.profile?.id || t('Profile')} · ${t('seed {seed}', {seed:REPORT.seed ?? '—'})}`;
+        byId('profile-line').textContent = `${profileLabel} · ${REPORT.filters?.opening ? t('opening {call}', {call:readable(REPORT.filters.opening)}) : t('all openings')}`;
         if (constrained) {
           const north = REPORT.constraints?.north || {};
           const south = REPORT.constraints?.south || {};
           const describe = rule => `${rule.shape?.join('–') ?? '?'} / HCP ${rule.hcp?.join('–') ?? '?'} / K–R ${rule.kr?.join('–') ?? '?'}`;
-          byId('profile-line').textContent = `${REPORT.profile?.name || REPORT.profile?.id || 'Profile'} · seed ${REPORT.seed ?? '—'} · North ${describe(north)} · South ${describe(south)}`;
+          byId('profile-line').textContent = `${profileLabel} · ${t('North')} ${describe(north)} · ${t('South')} ${describe(south)}`;
           byId('mode-switch').hidden = false;
           byId('mode-switch').querySelector('[data-mode="suspicious"]').hidden = true;
           byId('mode-switch').querySelector('[data-mode="tree"]').hidden = true;
           byId('stratum-segments').hidden = true;
-          byId('report-title').textContent = 'Auction results for constrained deals';
-          byId('rail-foot').textContent = 'North and South bid automatically from their own hands and the selected system; East and West pass. Shape, HCP and K–R are dealt within the specified ranges.';
+          byId('report-title').textContent = t('Auction results for constrained deals');
+          byId('rail-foot').textContent = t('North and South bid automatically from their own hands and the selected system; East and West pass. Shape, HCP and K–R are dealt within the specified ranges.');
           byId('summary').replaceChildren(
             metric(summary.pairs ?? 0, 'Deals dealt'),
             metric(summary.complete ?? 0, 'Auctions completed'),
@@ -308,16 +454,13 @@
         }
         if (coverage) {
           const limits = REPORT.coverage || {};
-          byId('profile-line').textContent += ` · South HCP ${limits.responder_hcp?.[0] ?? '?'}–${limits.responder_hcp?.at(-1) ?? '?'} · longest suit ${limits.longest_suit?.[0] ?? '?'}–${limits.longest_suit?.at(-1) ?? '?'} · two longest suits ${limits.top_two_suits?.[0] ?? '?'}–${limits.top_two_suits?.at(-1) ?? '?'}`;
+          const span = values => `${values?.[0] ?? '?'}–${values?.at(-1) ?? '?'}`;
+          byId('profile-line').textContent += ' · ' + t('South HCP {hcp} · longest suit {longest} · two longest suits {two}', {
+            hcp:span(limits.responder_hcp), longest:span(limits.longest_suit), two:span(limits.top_two_suits)});
           byId('mode-switch').hidden = false;
           byId('stratum-segments').hidden = true;
-          if (REPORT.two_stage) {
-            state.mode = 'tree';
-            for (const button of byId('mode-switch').querySelectorAll('button'))
-              button.classList.toggle('active', button.dataset.mode === 'tree');
-          }
-          byId('report-title').textContent = 'Auction scan atlas';
-          byId('rail-foot').textContent = 'North always opens 1NT; South is dealt by HCP and shape quotas. Alert rules: SET > 60%; only when best-other > 40% evaluate chosen / best-other success probability ratio < 0.8.';
+          byId('report-title').textContent = t('Auction scan atlas');
+          byId('rail-foot').textContent = t('North always opens 1NT; South is dealt by HCP and shape quotas. Alert rules: SET > 60%; only when best-other > 40% evaluate chosen / best-other success probability ratio < 0.8.');
           byId('summary').replaceChildren(
             metric(summary.pairs ?? 0, 'N/S pairs'),
             metric(`${limits.cells?.length ?? 0} / ${(REPORT.filters?.hcp_targets?.length || 0) * (REPORT.filters?.shapes?.length || 0)}`, 'HCP × shape cells'),
@@ -341,7 +484,7 @@
       }
       function renderPoints() {
         const shown = visiblePoints();
-        byId('rail-title').textContent = state.mode === 'all' ? 'All deals' : state.mode === 'suspicious' ? 'Suspicious classes' : state.mode === 'tree' ? 'Suspicious auction tree' : 'TD auctions';
+        byId('rail-title').textContent = t(state.mode === 'all' ? 'All deals' : state.mode === 'suspicious' ? 'Suspicious classes' : state.mode === 'tree' ? 'Suspicious auction tree' : 'TD auctions');
         byId('point-total').textContent = `${shown.length} / ${activePoints().length}`;
         if (!shown.some(point => keyOf(point) === state.selected)) {
           state.selected = shown.length ? keyOf(shown[0]) : null;
@@ -356,7 +499,7 @@
         }
         const list = byId('point-list');
         list.replaceChildren();
-        if (!shown.length) list.append(elt('p','rail-foot','No matching TD auctions.'));
+        if (!shown.length) list.append(elt('p','rail-foot',t('No matching TD auctions.')));
         if (state.mode === 'tree') {
           const root = {children:new Map(), points:[]};
           for (const point of shown) {
@@ -380,7 +523,7 @@
               const item = elt('button','point' + (keyOf(point) === state.selected ? ' active' : ''));
               item.type = 'button';
               item.append(elt('span','point-auction',readable(point.auction)),
-                elt('span','point-count',`${point.count} deals · ${point.seat ? 'TD' : 'DDS'}`));
+                elt('span','point-count',`${t('{count} deals', {count:point.count})} · ${point.seat ? 'TD' : 'DDS'}`));
               item.addEventListener('click', () => {
                 state.selected = keyOf(point); state.index = 0; renderPoints();
               });
@@ -401,15 +544,16 @@
           item.setAttribute('aria-current', keyOf(point) === state.selected ? 'true' : 'false');
           const top = elt('div','point-top');
           top.append(elt('span','point-auction',state.mode === 'all' ? `${dealNumber(point.case)} · ${readable(point.auction)}` :
-                     state.mode === 'suspicious' ? `North ${point.case.north_shape.join('–')} · South ${point.case.south_shape.join('–')}` : readable(point.auction)),
-                     elt('span','point-count',state.mode === 'blocked' ? point.count : state.mode === 'suspicious' ? `${point.count} deals` : point.case.contract || (point.case.status === 'limit' ? 'LIMIT' : point.case.blocked ? 'TD' : 'PASSOUT')));
+                     state.mode === 'suspicious' ? `${t('North')} ${point.case.north_shape.join('–')} · ${t('South')} ${point.case.south_shape.join('–')}` : readable(point.auction)),
+                     elt('span','point-count',state.mode === 'blocked' ? point.count : state.mode === 'suspicious' ? t('{count} deals', {count:point.count}) : point.case.contract || (point.case.status === 'limit' ? t('LIMIT') : point.case.blocked ? 'TD' : t('PASSOUT'))));
           const counts = point.strata || {};
           const detail = state.mode === 'all'
-            ? `${point.case.blocked ? 'TD' : point.case.status === 'limit' ? 'Limit reached' : 'Complete'} · South ${point.case.south_hcp} HCP · ${point.case.south_shape.join('–')}`
+            ? `${point.case.blocked ? 'TD' : t(point.case.status === 'limit' ? 'Limit reached' : 'Complete')} · ${t('South')} ${point.case.south_hcp} HCP · ${point.case.south_shape.join('–')}`
             : state.mode === 'suspicious'
-            ? `Deals ${point.cases.map(dealNumber).join(', ')} · HCP and K–R each within 2`
-            : coverage ? `TD: ${names[point.seat] || point.seat} · first seen at deal ${point.first_trial}`
-            : `TD: ${names[point.seat] || point.seat} · ordinary ${counts.natural || 0} / rare ${counts.rare_hcp || 0}`;
+            ? t('Deals {deals} · HCP and K–R each within 2', {deals:point.cases.map(dealNumber).join(', ')})
+            : coverage ? t('TD: {seat} · first seen at deal {trial}', {seat:nameOf(point.seat), trial:point.first_trial})
+            : t('TD: {seat} · ordinary {natural} / rare {rare}', {
+                seat:nameOf(point.seat), natural:counts.natural || 0, rare:counts.rare_hcp || 0});
           item.append(top, elt('div','point-bottom',detail));
           item.addEventListener('click', () => { state.selected = keyOf(point); state.index = 0; renderPoints(); });
           list.append(item);
@@ -421,10 +565,10 @@
         const panel = elt('div',`hand ${seat}` + (seat === blocked ? ' blocked' : ''));
         panel.dataset.seat = seat;
         const header = elt('div','hand-header');
-        header.append(elt('span','seat-dot',seat.toUpperCase()), elt('strong','',names[seat]));
-        if (seat === dealer) header.append(elt('span','tag','Dealer'));
+        header.append(elt('span','seat-dot',seat.toUpperCase()), elt('strong','',nameOf(seat)));
+        if (seat === dealer) header.append(elt('span','tag',t('Dealer')));
         header.append(elt('span','hcp',`${handHcp(parts)} HCP`));
-        panel.append(header, elt('div','hand-shape',`${'SHDC'.split('').map(s => parts[s].length).join('–')} shape`));
+        panel.append(header, elt('div','hand-shape',t('{shape} shape', {shape:'SHDC'.split('').map(s => parts[s].length).join('–')})));
         for (const suit of 'SHDC') {
           const row = elt('div','suit-row');
           row.append(elt('span',`suit ${suit.toLowerCase()}`,suitSymbols[suit]),
@@ -451,7 +595,7 @@
       }
       function renderAuction(item) {
         const grid = byId('auction-grid');
-        grid.replaceChildren(...seats.map(seat => elt('div','column-head',names[seat])));
+        grid.replaceChildren(...seats.map(seat => elt('div','column-head',nameOf(seat))));
         const start = seats.indexOf(item.dealer);
         const rows = Math.floor((start + item.calls.length - (item.blocked ? 0 : 1)) / 4) + 1;
         const cells = Array.from({length:rows}, () => Array(4).fill(null));
@@ -469,17 +613,17 @@
           else if (info) { cell.append(bidNode(info.call)); if (info.source) cell.append(elt('span','source',info.source)); }
           grid.append(cell);
         }
-        byId('auction-count').textContent = `${item.calls.length} calls made`;
+        byId('auction-count').textContent = t('{count} calls made', {count:item.calls.length});
       }
       function renderDiagnostics(item) {
         const panel = byId('diagnostics');
         if (constrained && !item.blocked) {
-          byId('diagnostic-heading').textContent = item.status === 'limit' ? 'Reason for stopping' : 'Auction result';
-          byId('blocked-seat').textContent = item.contract || (item.status === 'limit' ? 'LIMIT' : 'Passed out');
+          byId('diagnostic-heading').textContent = t(item.status === 'limit' ? 'Reason for stopping' : 'Auction result');
+          byId('blocked-seat').textContent = item.contract || t(item.status === 'limit' ? 'LIMIT' : 'Passed out');
           panel.replaceChildren(elt('p','diagnostic-title',item.status === 'limit'
-            ? 'The auction reached the configured maximum number of calls' : item.contract ? `Final contract ${item.contract}` : 'All four players passed; passed out'));
+            ? t('The auction reached the configured maximum number of calls') : item.contract ? t('Final contract {contract}', {contract:item.contract}) : t('All four players passed; passed out')));
           for (const message of item.diagnostics || []) panel.append(elt('p','diagnostic',message));
-          panel.append(elt('p','diagnostic','This report only runs automatic bidding; it includes no DDS contract analysis.'));
+          panel.append(elt('p','diagnostic',t('This report only runs automatic bidding; it includes no DDS contract analysis.')));
           return;
         }
         if (!item.blocked) {
@@ -487,15 +631,15 @@
           const labels = {contract_failure:'Contract bid: SET > 60%', wrong_game:'Wrong game: chosen / best-other success probability ratio < 0.8 (only when best-other > 40%)', missed_game:'A makeable game was not bid',
                           missed_small_slam:'A makeable small slam was not bid',
                           missed_grand_slam:'A makeable grand slam was not bid'};
-          byId('diagnostic-heading').textContent = 'DDS suspicion indicators';
+          byId('diagnostic-heading').textContent = t('DDS suspicion indicators');
           byId('blocked-seat').textContent = item.contract;
           panel.replaceChildren(elt('p','diagnostic-title',
-            `${analysis.class_pairs} N/S pairs in class · ${analysis.dds_boards} DDS boards solved`));
+            t('{pairs} N/S pairs in class · {boards} DDS boards solved', {pairs:analysis.class_pairs, boards:analysis.dds_boards})));
           for (const flag of analysis.flags || []) {
             const row = elt('div','rate-row');
             const value = analysis.rates?.[flag];
-            row.append(elt('span','',labels[flag]),
-              elt('strong','',flag === 'wrong_game' ? `RATIO ${Number(value || 0).toFixed(2)}` : `${Math.round((value || 0)*100)}%`));
+            row.append(elt('span','',t(labels[flag] || flag)),
+              elt('strong','',flag === 'wrong_game' ? t('RATIO {ratio}', {ratio:Number(value || 0).toFixed(2)}) : `${Math.round((value || 0)*100)}%`));
             panel.append(row);
           }
           if ((analysis.flags || []).includes('wrong_game')) {
@@ -503,19 +647,19 @@
               .filter(([, rate]) => rate > 0)
               .map(([contract, rate]) => `${contract} ${Math.round(rate*100)}%`);
             if (alternatives.length) panel.append(elt('p','diagnostic',
-              `Makeable alternative games: ${alternatives.join(', ')}. These may overlap on the same board.`));
+              t('Makeable alternative games: {games}. These may overlap on the same board.', {games:alternatives.join(', ')})));
           }
-          panel.append(elt('p','diagnostic','A class means each hand has exactly the same four suit lengths, and each hand differs by no more than 2 in both HCP and K–R. DDS double-dummy results are for screening only and do not represent success rates at the table.'));
-          if (analysis.class_pairs === 1) panel.append(elt('p','diagnostic','This case has only 1 independent N/S pair; the percentages come from several E/W completions of that pair, so the evidence is thin.'));
+          panel.append(elt('p','diagnostic',t('A class means each hand has exactly the same four suit lengths, and each hand differs by no more than 2 in both HCP and K–R. DDS double-dummy results are for screening only and do not represent success rates at the table.')));
+          if (analysis.class_pairs === 1) panel.append(elt('p','diagnostic',t('This case has only 1 independent N/S pair; the percentages come from several E/W completions of that pair, so the evidence is thin.')));
           return;
         }
-        byId('diagnostic-heading').textContent = 'TD diagnosis';
-        panel.replaceChildren(elt('p','diagnostic-title',`${names[item.blocked?.seat] || item.blocked?.seat} to call; the auction stopped`));
+        byId('diagnostic-heading').textContent = t('TD diagnosis');
+        panel.replaceChildren(elt('p','diagnostic-title',t('{seat} to call; the auction stopped', {seat:nameOf(item.blocked?.seat)})));
         const diagnostics = item.blocked?.diagnostics || [];
         for (const message of diagnostics) panel.append(elt('p','diagnostic',message));
-        if (!diagnostics.length) panel.append(elt('p','diagnostic','No further diagnostic text.'));
+        if (!diagnostics.length) panel.append(elt('p','diagnostic',t('No further diagnostic text.')));
         for (const error of item.blocked?.axioms?.errors || []) panel.append(elt('span','error-code',error.code || 'AXIOM'));
-        byId('blocked-seat').textContent = names[item.blocked?.seat] || item.blocked?.seat;
+        byId('blocked-seat').textContent = nameOf(item.blocked?.seat);
       }
       function renderCase() {
         const point = activePoints().find(candidate => keyOf(candidate) === state.selected);
@@ -524,8 +668,8 @@
           byId('case-detail').hidden = true;
           const empty = byId('empty');
           empty.hidden = false;
-          empty.replaceChildren(elt('strong','',point ? 'No deals saved for this auction' : 'No matching deals'),
-            document.createTextNode(point ? 'The scan report kept the count for this TD auction but not its hands. Raise --max-cases when you scan again.' : 'Adjust the filters on the left, or use the scanner to generate a report that contains TDs.'));
+          empty.replaceChildren(elt('strong','',t(point ? 'No deals saved for this auction' : 'No matching deals')),
+            document.createTextNode(t(point ? 'The scan report kept the count for this TD auction but not its hands. Raise --max-cases when you scan again.' : 'Adjust the filters on the left, or use the scanner to generate a report that contains TDs.')));
           return;
         }
         if (state.index >= subset.length) state.index = subset.length - 1;
@@ -533,18 +677,19 @@
         byId('empty').hidden = true;
         byId('case-detail').hidden = false;
         byId('case-title').textContent = `${dealNumber(item)} · ` + (item.blocked
-          ? `${readable(item.auction)}  →  ${names[item.blocked.seat] || item.blocked.seat} TD`
-          : `${readable(item.auction)}  →  ${item.status === 'limit' ? 'Call limit reached' : item.contract || 'Passed out'}${item.analysis?.flags?.length ? ' · Suspicious' : ''}`);
+          ? `${readable(item.auction)}  →  ${nameOf(item.blocked.seat)} TD`
+          : `${readable(item.auction)}  →  ${item.status === 'limit' ? t('Call limit reached') : item.contract || t('Passed out')}${item.analysis?.flags?.length ? ' · ' + t('Suspicious') : ''}`);
         const meta = byId('case-meta');
-        meta.replaceChildren(document.createTextNode(`Deal ${dealNumber(item)} · trial ${item.trial} · dealer ${names[item.dealer]} · `));
+        meta.replaceChildren(document.createTextNode(t('Deal {deal} · trial {trial} · dealer {seat} · ', {
+          deal:dealNumber(item), trial:item.trial, seat:nameOf(item.dealer)})));
         if (coverage) meta.append(elt('span','tag',
-          `North ${item.north_hcp} HCP / KR ${item.north_kr} · South ${item.south_hcp} HCP / KR ${item.south_kr}`));
+          `${t('North')} ${item.north_hcp} HCP / KR ${item.north_kr} · ${t('South')} ${item.south_hcp} HCP / KR ${item.south_kr}`));
         else meta.append(elt('span','tag' + (item.stratum === 'rare_hcp' ? ' rare' : ''),stratumName(item.stratum)));
-        byId('report-note').textContent = constrained
+        byId('report-note').textContent = t(constrained
           ? 'This report records the results of automatic North/South bidding; East and West pass. It did not run DDS and does not assess contract success rates.'
           : !item.blocked
           ? 'Suspicion rates help locate auctions that need review. Samples are dealt by deliberate quotas and DDS is a double-dummy proxy, so real success rates cannot be inferred directly.'
-          : 'This is test evidence: a TD does not mean the hand should make any particular call. Check the system documents next, then decide how to add the rule.';
+          : 'This is test evidence: a TD does not mean the hand should make any particular call. Check the system documents next, then decide how to add the rule.');
         byId('case-position').textContent = `${state.index + 1} / ${subset.length}`;
         byId('prev').disabled = state.index === 0;
         byId('next').disabled = state.index === subset.length - 1;
@@ -572,8 +717,14 @@
         if (event.key === 'ArrowLeft' && !byId('prev').disabled) { state.index--; renderCase(); }
         if (event.key === 'ArrowRight' && !byId('next').disabled) { state.index++; renderCase(); }
       });
-      setupSummary();
-      renderPoints();
+      if (coverage && !constrained && REPORT.two_stage) {
+        state.mode = 'tree';
+        for (const button of byId('mode-switch').querySelectorAll('button'))
+          button.classList.toggle('active', button.dataset.mode === 'tree');
+      }
+      const render = () => { setupSummary(); renderPoints(); };
+      onLanguageChange(render);
+      render();
     })();
   </script>
 </body>

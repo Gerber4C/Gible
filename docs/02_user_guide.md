@@ -42,6 +42,11 @@ http://127.0.0.1:5173
 
 The browser workspace can list Partnership Profiles, open profile files, edit and save BSL/policy/test documents, display hands and auctions, ask for one bid, and simulate a partnership auction with controlled North/South hands.
 
+Use the **English / 中文** switch at the top of the sidebar to change the
+interface language. The choice is remembered in that browser. Profile files,
+IDs and calls stay as written, and less common engine messages may still appear
+in English.
+
 Frontend engineering details live in `docs/07_frontend_architecture.md`.
 
 ## Table: Entering And Dealing Hands

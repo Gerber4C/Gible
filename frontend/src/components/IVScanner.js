@@ -11,6 +11,7 @@ import {
   processBoardCount, processCategories, processFlags,
   processWorstFailure, selectPairForGroup, wrongGameScores,
 } from "../lib/ivScanner.js";
+import { t, translateMessage } from "../lib/i18n.js";
 
 const CATEGORY = {
   block: { title: "TD", detail: "Auction has no supported next call" },
@@ -72,17 +73,18 @@ function ThresholdControl({ control, value, onUpdate }) {
       value + direction * control.inputStep, control.min, control.max).toFixed(4));
     onUpdate(control.key, next);
   };
+  const label = t(control.label);
   return e("div", { className: "iv-threshold" },
-    e("span", null, control.label),
+    e("span", null, label),
     e("input", {
       type: "range", min: control.min, max: control.max, step: control.step,
-      value, "aria-label": control.label,
+      value, "aria-label": label,
       onChange: (event) => onUpdate(control.key, Number(event.target.value)),
     }),
     e("div", { className: "iv-threshold-value" },
       e("button", {
         type: "button", className: "iv-step",
-        "aria-label": `Decrease ${control.label}`,
+        "aria-label": t("Decrease {label}", { label }),
         onClick: () => step(-1),
       }, "←"),
       e("input", {
@@ -90,7 +92,7 @@ function ThresholdControl({ control, value, onUpdate }) {
         min: control.unit === "percent" ? Math.round(control.min * 100) : control.min,
         max: control.unit === "percent" ? Math.round(control.max * 100) : control.max,
         step: control.unit === "percent" ? 1 : 0.01,
-        value: draft, "aria-label": `${control.label} value`,
+        value: draft, "aria-label": t("{label} value", { label }),
         onChange: (event) => setDraft(event.target.value),
         onBlur: (event) => commit(event.target.value),
         onKeyDown: (event) => {
@@ -102,10 +104,10 @@ function ThresholdControl({ control, value, onUpdate }) {
       }),
       e("button", {
         type: "button", className: "iv-step",
-        "aria-label": `Increase ${control.label}`,
+        "aria-label": t("Increase {label}", { label }),
         onClick: () => step(1),
       }, "→"),
-      e("em", null, control.unit === "percent" ? "%" : "ratio"),
+      e("em", null, control.unit === "percent" ? "%" : t("ratio")),
     ),
   );
 }
@@ -164,7 +166,7 @@ function handCard(seat, caseData) {
   const shape = caseData[`${name.toLowerCase()}_shape`]?.join("–") ?? "";
   return e("section", { className: "iv-hand", key: seat },
     e("div", { className: "iv-hand-heading" },
-      e("strong", null, name),
+      e("strong", null, t(name)),
       e("span", null, `${caseData[`${seat === "n" ? "north" : "south"}_hcp`]} HCP · ${caseData[`${seat === "n" ? "north" : "south"}_kr`]} K–R · ${shape}`),
     ),
     SUITS.map(([suit, symbol], index) => e("div", {
@@ -180,7 +182,7 @@ function auctionRows(pair) {
   }));
   if (pair.status === "blocked") {
     tiles.push({ td: true, seat: pair.blocked?.seat,
-                 diagnostics: pair.blocked?.diagnostics || [] });
+                 diagnostics: (pair.blocked?.diagnostics || []).map((line) => translateMessage(line)) });
   }
   const rows = [];
   for (let index = 0; index < tiles.length; index += 4) rows.push(tiles.slice(index, index + 4));
@@ -190,11 +192,11 @@ function auctionRows(pair) {
 function auctionTile(tile, index) {
   if (tile.td) {
     const seat = tile.seat?.toUpperCase() || "?";
-    const title = [`TD · ${seat} to call`,
+    const title = [t("TD · {seat} to call", { seat }),
                    ...(tile.diagnostics || [])].join(" | ");
     return e("span", {
       key: index, className: "iv-call-td",
-      "aria-label": `TD at ${seat}`, title,
+      "aria-label": t("TD at {seat}", { seat }), title,
     }, "TD");
   }
   return e("span", {
@@ -206,14 +208,18 @@ function auctionTile(tile, index) {
 function warningDetail(flag, pair, thresholds) {
   const rates = pair.rates || {};
   if (flag === "contract_failure") {
-    return `${pct(rates.contract_failure)} set · alert above ${pct(thresholds.set)}`;
+    return t("{rate} set · alert above {limit}", {
+      rate: pct(rates.contract_failure), limit: pct(thresholds.set) });
   }
   if (flag === "wrong_game") {
     const { ratio, bestOther } = wrongGameScores(pair);
     const ratioText = ratio == null ? "—" : Number(ratio).toFixed(2);
-    return `RATIO ${ratioText} · below ${Number(thresholds.wrong).toFixed(2)}; best-other ${pct(bestOther)} above ${pct(thresholds.wrongFloor)}`;
+    return t("RATIO {ratio} · below {limit}; best-other {best} above {floor}", {
+      ratio: ratioText, limit: Number(thresholds.wrong).toFixed(2),
+      best: pct(bestOther), floor: pct(thresholds.wrongFloor) });
   }
-  return `${pct(rates[flag])} available · alert above ${pct(thresholds.missed)}`;
+  return t("{rate} available · alert above {limit}", {
+    rate: pct(rates[flag]), limit: pct(thresholds.missed) });
 }
 
 function pairRailButton(pair, selected, onSelect) {
@@ -227,7 +233,7 @@ function pairRailButton(pair, selected, onSelect) {
       e("strong", null, `#${pair.id} · P${(pair.pair_slot ?? 0) + 1}`),
       e("span", null, pair.contract
         || (pair.status === "blocked" ? "TD" : pair.status === "limit" ? "LIMIT" : "—"))),
-    e("span", { className: "iv-pair-auction" }, pair.auction || "No calls recorded"),
+    e("span", { className: "iv-pair-auction" }, pair.auction || t("No calls recorded")),
   );
 }
 
@@ -235,7 +241,8 @@ function ewResultStrip(pair) {
   const results = pair.ew_results || [];
   if (!results.length) return null;
   return e("div", { className: "iv-detail-section" },
-    e("h4", null, `E/W results · ${pair.contract} by ${pair.declarer?.toUpperCase()}`),
+    e("h4", null, t("E/W results · {contract} by {seat}", {
+      contract: pair.contract, seat: pair.declarer?.toUpperCase() })),
     e("div", { className: "iv-ew-strip" },
       e("div", { className: "iv-ew-scroll" },
         e("table", null,
@@ -245,16 +252,16 @@ function ewResultStrip(pair) {
             results.map((result, index) => e("td", {
               key: index, className: `iv-ew-outcome ${result.outcome === "MAKE" ? "make" : "set"}`,
             },
-              result.outcome,
+              t(result.outcome),
               result.lose && e("em", {
                 className: "iv-ew-lose",
-                title: `Missed ${result.missed_target || "target"}`,
-              }, "LOSE")))))))));
+                title: t("Missed {target}", { target: result.missed_target || t("target") }),
+              }, t("LOSE"))))))))));
 }
 
 function pairDetail(pair, group, thresholds) {
   if (!pair) return e("div", { className: "iv-empty-detail" },
-    "Select a sampling cell, then pick one of its N/S pairs to inspect that pair's hands and auction.");
+    t("Select a sampling cell, then pick one of its N/S pairs to inspect that pair's hands and auction."));
   const rates = pair.rates || {};
   const make = makeRate(rates);
   const flags = pairFlags(pair, thresholds);
@@ -262,51 +269,53 @@ function pairDetail(pair, group, thresholds) {
     .filter(([, rate]) => rate > 0);
   const slot = (pair.pair_slot ?? 0) + 1;
   const title = pair.status === "limit"
-    ? "Call limit reached"
+    ? t("Call limit reached")
     : pair.status === "blocked"
       ? `TD · ${pair.blocked?.seat?.toUpperCase() || "?"}`
       : pair.contract
-        ? `${pair.contract} · ${pair.declarer?.toUpperCase()} declares`
-        : "No contract";
+        ? `${pair.contract} · ${t("{seat} declares", { seat: pair.declarer?.toUpperCase() })}`
+        : t("No contract");
   return e("div", { className: "iv-detail-body" },
     e("div", { className: "iv-detail-heading" },
       e("span", { className: "iv-eyebrow" },
-        `DEAL #${pair.id} · PAIR ${slot}/${group?.actual_pair_count ?? 1}`),
+        t("DEAL #{id} · PAIR {slot}/{total}", {
+          id: pair.id, slot, total: group?.actual_pair_count ?? 1 })),
       e("h3", null, title),
-      e("p", null, pair.auction || "No calls recorded"),
+      e("p", null, pair.auction || t("No calls recorded")),
       make != null && e("div", {
         className: `iv-make-badge ${make < 1 - thresholds.set ? "bad" : "good"}`,
-      }, "CONTRACT MAKE ", e("strong", null, pct(make)),
-      e("small", null, `${pair.dds_boards ?? "—"} DDS boards`)),
+      }, t("CONTRACT MAKE "), e("strong", null, pct(make)),
+      e("small", null, t("{count} DDS boards", { count: pair.dds_boards ?? "—" }))),
     ),
     e("div", { className: "iv-hands" }, handCard("n", pair), handCard("s", pair)),
     e("div", { className: "iv-detail-section" },
-      e("h4", null, "Auction"),
+      e("h4", null, t("Auction")),
       e("div", { className: "iv-auction-rows" },
         auctionRows(pair).map((row, rowIndex) => e("div", {
           className: "iv-auction-row", key: rowIndex,
         }, row.map((tile, index) => auctionTile(tile, index))))),
     ),
     pair.status === "limit" && e("div", { className: "iv-detail-section iv-block-diagnostic" },
-      e("h4", null, "Call limit"),
-      e("p", null, "The auction reached the maximum number of calls, so no contract or DDS evidence was recorded for this pair.")),
+      e("h4", null, t("Call limit")),
+      e("p", null, t("The auction reached the maximum number of calls, so no contract or DDS evidence was recorded for this pair."))),
     pair.status === "blocked" && e("div", { className: "iv-detail-section iv-block-diagnostic" },
       e("h4", null, `TD · ${pair.blocked?.seat?.toUpperCase() || "?"}`),
-      (pair.blocked?.diagnostics || []).map((line, index) => e("p", { key: index }, line))),
+      (pair.blocked?.diagnostics || []).map((line, index) => e("p", { key: index }, translateMessage(line)))),
     flags.length > 0 && e("div", { className: "iv-detail-section" },
-      e("h4", null, "Warnings"),
+      e("h4", null, t("Warnings")),
       e("div", { className: "iv-warning-list" },
         flags.map((flag) => e("div", { key: flag },
-          e("strong", null, FLAG[flag] || flag),
+          e("strong", null, t(FLAG[flag] || flag)),
           e("span", null, warningDetail(flag, pair, thresholds)),
         )),
       ),
       alternatives.length > 0 && e("p", { className: "iv-alternatives" },
-        "Other-game success rates: ",
+        t("Other-game success rates: "),
         alternatives.map(([name, rate]) => `${name} ${pct(rate)}`).join(" · "),
       ),
       e("p", { className: "iv-evidence" },
-        `${pair.class_pairs ?? "—"} N/S pairs in this auction group · ${pair.dds_boards ?? "—"} DDS boards. Rates use all pooled boards.`),
+        t("{pairs} N/S pairs in this auction group · {boards} DDS boards. Rates use all pooled boards.", {
+          pairs: pair.class_pairs ?? "—", boards: pair.dds_boards ?? "—" })),
     ),
     ewResultStrip(pair),
   );
@@ -343,9 +352,9 @@ function processFlagTags(process, thresholds) {
   return e("span", { className: "iv-case-tags" },
     categories.map((key) => e("b", {
       key, className: `iv-tag iv-tag-${key}`,
-    }, CATEGORY[key]?.title || key)),
+    }, t(CATEGORY[key]?.title || key))),
     categories.length === 0 && e("b", { className: "iv-tag iv-tag-clean" },
-      "CLEAN"),
+      t("CLEAN")),
   );
 }
 
@@ -358,16 +367,16 @@ function contractCard(item, thresholds) {
   return e("article", { className: "iv-contract-card", key: `${item.contract}-${item.declarer}` },
     e("header", null,
       e("strong", null, item.contract || "—"),
-      e("span", null, `${String(item.declarer || "").toUpperCase()} declares`),
-      e("em", null, `${item.boards ?? 0} boards`)),
+      e("span", null, t("{seat} declares", { seat: String(item.declarer || "").toUpperCase() })),
+      e("em", null, t("{count} boards", { count: item.boards ?? 0 }))),
     e("div", { className: "iv-contract-rates" },
-      rateMeter("MAKE", makeRate(rates), 1 - thresholds.set, true),
-      rateMeter("LOSE", missed, thresholds.missed),
-      rateMeter("WRONG", rates.wrong_game, thresholds.wrong, true)),
+      rateMeter(t("MAKE"), makeRate(rates), 1 - thresholds.set, true),
+      rateMeter(t("LOSE"), missed, thresholds.missed),
+      rateMeter(t("WRONG"), rates.wrong_game, thresholds.wrong, true)),
     flags.length > 0 && e("div", { className: "iv-contract-flags" },
       flags.map((key) => e("b", {
         key, className: `iv-tag iv-tag-${key}`,
-      }, CATEGORY[key]?.title || key))),
+      }, t(CATEGORY[key]?.title || key)))),
   );
 }
 
@@ -375,18 +384,18 @@ function poolTable(title, groups, kind, thresholds, selectedIndex, onSelect) {
   if (!groups?.length) {
     return e("div", { className: "iv-pool-block" },
       e("h4", null, title),
-      e("p", { className: "iv-empty-list" }, "No hands in this pool."));
+      e("p", { className: "iv-empty-list" }, t("No hands in this pool.")));
   }
   return e("div", { className: "iv-pool-block" },
     e("div", { className: "iv-pool-heading" },
       e("h4", null, title),
-      e("span", null, `${groups.length} shape·band pools`)),
+      e("span", null, t("{count} shape·band pools", { count: groups.length }))),
     e("div", { className: "iv-pool-scroll" },
       e("table", { className: "iv-pool-table" },
         e("thead", null, e("tr", null,
-          ["Shape", kind === "north" ? "Mode" : "HCP",
+          [t("Shape"), kind === "north" ? t("Mode") : "HCP",
             ...(kind === "north" ? ["HCP", "K–R"] : []),
-            "Hands", "Dropped", "Flags"].map((label) => e("th", {
+            t("Hands"), t("Dropped"), t("Flags")].map((label) => e("th", {
               key: label, scope: "col",
             }, label)))),
         e("tbody", null, groups.map((group, index) => {
@@ -396,7 +405,7 @@ function poolTable(title, groups, kind, thresholds, selectedIndex, onSelect) {
             key: `${group.north_shape || group.south_shape}-${index}`,
             className: `iv-pool-row ${selectedIndex === index ? "selected" : ""}`,
             onClick: () => onSelect?.(index),
-            title: "Use this shape·band pool as the primary view",
+            title: t("Use this shape·band pool as the primary view"),
           },
             e("td", null,
               e("span", { className: "iv-shape-chip" },
@@ -412,7 +421,7 @@ function poolTable(title, groups, kind, thresholds, selectedIndex, onSelect) {
               ? e("span", { className: "iv-pool-flags" },
                 categories.map((key) => e("b", {
                   key, className: `iv-tag iv-tag-${key}`,
-                }, CATEGORY[key]?.title || key)))
+                }, t(CATEGORY[key]?.title || key))))
               : e("span", { className: "iv-pool-clean" }, "—")),
           );
         })))));
@@ -427,23 +436,23 @@ function processCard(process, selected, thresholds, onSelect) {
     "aria-pressed": selected,
   },
     e("span", { className: "iv-case-top" },
-      e("strong", null, `${process.cases ?? 0} N/S pairs`),
-      e("span", null, `${processBoardCount(process)} DDS boards`)),
+      e("strong", null, t("{count} N/S pairs", { count: process.cases ?? 0 })),
+      e("span", null, t("{count} DDS boards", { count: processBoardCount(process) }))),
     process.review_stage && e("span", { className: `iv-stage iv-stage-${process.review_stage}` },
-      process.review_stage === "validation" ? "Validation sample"
-        : process.review_stage === "scout" ? "Scout sample" : "Earlier report"),
+      process.review_stage === "validation" ? t("Validation sample")
+        : process.review_stage === "scout" ? t("Scout sample") : t("Earlier report")),
     processFlagTags(process, thresholds),
     e("span", { className: "iv-case-auction" }, process.auction || "—"),
     e("span", { className: "iv-process-contracts" },
       (process.contracts || []).slice(0, 4).map((item) => e("em", {
         key: `${item.contract}-${item.declarer}`,
       }, `${item.contract} ${String(item.declarer || "").toUpperCase()}`)),
-      (process.contracts || []).length > 4 && e("em", null, "+ more")),
+      (process.contracts || []).length > 4 && e("em", null, t("+ more"))),
     bestProcessMake(process) != null && e("span", {
       className: "iv-process-worst",
-    }, `best MAKE ${pct(bestProcessMake(process))}`),
+    }, t("best MAKE {rate}", { rate: pct(bestProcessMake(process)) })),
     process.overflow > 0 && e("span", { className: "iv-process-overflow" },
-      `+${process.overflow} overflowed`),
+      t("+{count} overflowed", { count: process.overflow })),
   );
 }
 
@@ -457,7 +466,7 @@ function ProcessTreeList({ processes, thresholds, selectedKey, onSelect }) {
         ? e("details", { defaultOpen: depth < 3 },
           e("summary", null,
             e("strong", null, node.call),
-            e("span", null, `${node.cases} pairs`)),
+            e("span", null, t("{count} pairs", { count: node.cases }))),
           node.processes.map((process) => processCard(
             process, processKey(process) === selectedKey, thresholds, onSelect)),
           node.children.map((child) => branch(child, depth + 1, key)))
@@ -475,7 +484,7 @@ function callMeaningText(entry) {
   const bits = [];
   if (entry.action_type) bits.push(entry.action_type);
   if (entry.source_id) bits.push(entry.source_id);
-  if (entry.target_suit && entry.target_suit !== "N") bits.push("target " + entry.target_suit);
+  if (entry.target_suit && entry.target_suit !== "N") bits.push(t("target {suit}", { suit: entry.target_suit }));
   return bits.join(" · ");
 }
 
@@ -488,8 +497,8 @@ function processAuction(process, td, history = []) {
   if (td?.seat) {
     tiles.push({
       td: true, seat: td.seat.toUpperCase(),
-      title: [`TD · ${td.seat.toUpperCase()} to call`,
-              ...(td.diagnostics || [])].join(" | "),
+      title: [t("TD · {seat} to call", { seat: td.seat.toUpperCase() }),
+              ...(td.diagnostics || []).map((line) => translateMessage(line))].join(" | "),
     });
   }
   const rows = [];
@@ -514,32 +523,32 @@ function primaryMetricCards(primary, thresholds) {
   const metrics = primary?.metrics || {};
   const contract = metrics.contract || "—";
   const level = Number(String(contract).replace(/[^0-9]/g, "").slice(0, 1));
-  const sameLevel = level >= 7 ? "GRAND SLAM"
-    : level === 6 ? "SMALL SLAM" : "GAME";
+  const sameLevel = level >= 7 ? t("GRAND SLAM")
+    : level === 6 ? t("SMALL SLAM") : t("GAME");
   const ratio = metrics.make_ratio;
   return e("div", { className: "iv-primary-metrics" },
     processMetric(
-      `CURRENT ${contract}`,
+      t("CURRENT {contract}", { contract }),
       metricValue(metrics.make),
-      "MAKE",
+      t("MAKE"),
       metrics.make == null ? "empty" : "make"),
-    processMetric("LOSE", metricValue(metrics.lose_game), "GAME",
+    processMetric(t("LOSE"), metricValue(metrics.lose_game), t("GAME"),
                   metrics.lose_game == null ? "empty" : ""),
-    processMetric("LOSE", metricValue(metrics.lose_small_slam), "SMALL SLAM",
+    processMetric(t("LOSE"), metricValue(metrics.lose_small_slam), t("SMALL SLAM"),
                   metrics.lose_small_slam == null ? "empty" : ""),
-    processMetric("LOSE", metricValue(metrics.lose_grand_slam), "GRAND SLAM",
+    processMetric(t("LOSE"), metricValue(metrics.lose_grand_slam), t("GRAND SLAM"),
                   metrics.lose_grand_slam == null ? "empty" : ""),
     processMetric(
-      `BEST ${sameLevel}`,
+      t("BEST {level}", { level: sameLevel }),
       metrics.best_other?.contract
         ? `${metrics.best_other.contract} ${pct(metrics.best_other.make)}`
         : "—",
-      "other contract",
+      t("other contract"),
       metrics.best_other ? "" : "empty"),
     processMetric(
-      "CURRENT / BEST",
+      t("CURRENT / BEST"),
       ratio == null ? "—" : Number(ratio).toFixed(2),
-      `below ${Number(thresholds.wrong).toFixed(2)}`,
+      t("below {limit}", { limit: Number(thresholds.wrong).toFixed(2) }),
       ratio != null && ratio < thresholds.wrong ? "bad" : ""));
 }
 
@@ -556,18 +565,17 @@ function ProcessView({ processes, thresholds, selectedKey, onSelect, search, onS
     return e("div", { className: "iv-inspection" },
       e("div", { className: "iv-list" },
         e("div", { className: "iv-list-tools" },
-          e("span", null, "0 process·groups"),
+          e("span", null, t("{count} process·groups", { count: 0 })),
           e("span", { className: "iv-process-list-note" },
-            "one row = one fixed public auction process"),
+            t("one row = one fixed public auction process")),
           e("input", {
-            type: "search", placeholder: "Find auction, contract, shape",
+            type: "search", placeholder: t("Find auction, contract, shape"),
             value: search,
-            "aria-label": "Search process groups",
+            "aria-label": t("Search process groups"),
             onChange: (event) => onSearch(event.target.value),
           })),
         e("p", { className: "iv-empty-list" },
-          "No process groups match the current filters and thresholds. "
-          + "Clear the search or switch to Process Overview.")));
+          t("No process groups match the current filters and thresholds. Clear the search or switch to Process Overview."))));
   }
   const selected = processes.find((process) => processKey(process) === selectedKey)
     || processes[0];
@@ -580,20 +588,20 @@ function ProcessView({ processes, thresholds, selectedKey, onSelect, search, onS
   const activePartnerIndex = Math.min(
     partnerIndex, Math.max(0, partners.length - 1));
   const partner = partners[activePartnerIndex];
-  const partnerLabel = primarySide === "north" ? "South" : "North";
-  const primaryLabel = primarySide === "north" ? "North" : "South";
+  const partnerLabel = primarySide === "north" ? t("South") : t("North");
+  const primaryLabel = primarySide === "north" ? t("North") : t("South");
   const blocked = partners.find((item) => item.status === "blocked");
   const rows = processAuction(selected, blocked?.td, selected.history || []);
   return e("div", { className: "iv-inspection iv-process-inspection" },
     e("div", { className: "iv-list" },
       e("div", { className: "iv-list-tools" },
-        e("span", null, `${processes.length} process·groups`),
+        e("span", null, t("{count} process·groups", { count: processes.length })),
         e("span", { className: "iv-process-list-note" },
-          "one row = one fixed public auction process"),
+          t("one row = one fixed public auction process")),
         e("input", {
-          type: "search", placeholder: "Find auction, contract, shape",
+          type: "search", placeholder: t("Find auction, contract, shape"),
           value: search,
-          "aria-label": "Search process groups",
+          "aria-label": t("Search process groups"),
           onChange: (event) => onSearch(event.target.value),
         })),
       tree
@@ -607,12 +615,14 @@ function ProcessView({ processes, thresholds, selectedKey, onSelect, search, onS
       e("section", { className: "iv-process-auction" },
         e("div", { className: "iv-process-section-head" },
           e("span", { className: "iv-eyebrow" },
-            "PROCESS · SAME FOR EVERY HAND IN THIS BUCKET"),
-            e("span", null, `${selected.review_stage === "validation" ? "Validation · "
-            : selected.review_stage === "scout" ? "Scout only · " : ""}${selected.cases ?? 0} N/S pairs · `
-            + `${processBoardCount(selected)} DDS boards`
-            + (selected.overflow > 0
-              ? ` · +${selected.overflow} overflowed` : ""))),
+            t("PROCESS · SAME FOR EVERY HAND IN THIS BUCKET")),
+            e("span", null, [
+              selected.review_stage === "validation" ? t("Validation")
+                : selected.review_stage === "scout" ? t("Scout only") : "",
+              t("{count} N/S pairs", { count: selected.cases ?? 0 }),
+              t("{count} DDS boards", { count: processBoardCount(selected) }),
+              selected.overflow > 0 ? t("+{count} overflowed", { count: selected.overflow }) : "",
+            ].filter(Boolean).join(" · "))),
         e("div", { className: "iv-process-call-rows" },
           rows.map((row, rowIndex) => e("div", {
             className: "iv-process-call-row", key: rowIndex,
@@ -625,24 +635,24 @@ function ProcessView({ processes, thresholds, selectedKey, onSelect, search, onS
       e("div", { className: "iv-process-workbench" },
         e("aside", { className: "iv-primary-list" },
           e("div", { className: "iv-primary-list-head" },
-            e("h4", null, "Primary Hands"),
+            e("h4", null, t("Primary Hands")),
             e("div", { className: "iv-primary-toggle", role: "group",
-              "aria-label": "Primary hand perspective" },
+              "aria-label": t("Primary hand perspective") },
               e("button", {
                 type: "button",
                 className: primarySide === "north" ? "active" : "",
                 "aria-pressed": primarySide === "north",
                 onClick: () => setPrimarySide("north"),
-              }, "North"),
+              }, t("North")),
               e("button", {
                 type: "button",
                 className: primarySide === "south" ? "active" : "",
                 "aria-pressed": primarySide === "south",
                 onClick: () => setPrimarySide("south"),
-              }, "South"))),
+              }, t("South")))),
           e("div", { className: "iv-primary-scroll" },
             primaryHands.length === 0 && e("p", { className: "iv-empty-list" },
-              `No stored ${primaryLabel} primary hand in this process.`),
+              t("No stored {seat} primary hand in this process.", { seat: primaryLabel })),
             primaryHands.map((item, index) => e("button", {
               key: item.hand, type: "button",
               className: `iv-primary-item ${activePrimaryIndex === index ? "selected" : ""}`,
@@ -655,53 +665,57 @@ function ProcessView({ processes, thresholds, selectedKey, onSelect, search, onS
               e("span", null,
                 `${(item.shape || []).join("–") || "?"} · `
                 + `${item.hcp ?? "?"} HCP · ${item.kr ?? "?"} KR`),
-              e("small", null, `${item.partner_count ?? 0} partner hands · `
-                + `${item.boards ?? 0} boards`
-                + (item.overflow > 0
-                  ? ` · +${item.overflow} overflowed` : "")))))),
+              e("small", null, [
+                t("{count} partner hands", { count: item.partner_count ?? 0 }),
+                t("{count} boards", { count: item.boards ?? 0 }),
+                item.overflow > 0 ? t("+{count} overflowed", { count: item.overflow }) : "",
+              ].filter(Boolean).join(" · ")))))),
         e("section", { className: "iv-primary-inspect" },
           e("div", { className: "iv-primary-inspect-head" },
             e("h3", null, primary
-              ? `PRIMARY #${primary.label} · weighted summary of all matching hands`
-              : "PRIMARY HAND"),
+              ? t("PRIMARY #{label} · weighted summary of all matching hands", { label: primary.label })
+              : t("PRIMARY HAND")),
             e("span", null, primary
-              ? `${primary.partner_count ?? 0} partner hands · `
-                + `${primary.boards ?? 0} EW boards`
+              ? t("{hands} partner hands · {boards} EW boards", {
+                  hands: primary.partner_count ?? 0, boards: primary.boards ?? 0 })
               : "")),
           primary && primaryMetricCards(primary, thresholds),
           primary && e("section", { className: "iv-partner-panel" },
             e("div", { className: "iv-partner-panel-head" },
-              e("h4", null, `Partner hand ${activePartnerIndex + 1} / ${partners.length}`),
+              e("h4", null, t("Partner hand {index} / {total}", {
+                index: activePartnerIndex + 1, total: partners.length })),
               e("div", { className: "iv-partner-nav" },
                 e("button", {
-                  type: "button", "aria-label": "Previous partner hand",
+                  type: "button", "aria-label": t("Previous partner hand"),
                   disabled: activePartnerIndex <= 0,
                   onClick: () => setPartnerIndex(
                     Math.max(0, activePartnerIndex - 1)),
                 }, "◀"),
                 e("button", {
-                  type: "button", "aria-label": "Next partner hand",
+                  type: "button", "aria-label": t("Next partner hand"),
                   disabled: activePartnerIndex >= partners.length - 1,
                   onClick: () => setPartnerIndex(
                     Math.min(partners.length - 1, activePartnerIndex + 1)),
                 }, "▶"))),
             e("div", { className: "iv-hand-pair" },
-              miniHand(primary.hand, `${primaryLabel} · Primary`, "is-primary", primary),
+              miniHand(primary.hand, t("{seat} · Primary", { seat: primaryLabel }), "is-primary", primary),
               partner
                 ? miniHand(partner.hand,
-                  `${partnerLabel} · Partner #${activePartnerIndex + 1}`, "", partner)
+                  t("{seat} · Partner #{index}", {
+                    seat: partnerLabel, index: activePartnerIndex + 1 }), "", partner)
                 : e("p", { className: "iv-empty-list" },
-                  `No matched ${partnerLabel} hand.`)),
+                  t("No matched {seat} hand.", { seat: partnerLabel }))),
             partner?.status === "blocked" && e("div", {
               className: "iv-process-td",
             },
-              e("strong", null, `TD · ${String(partner.td?.seat || "?").toUpperCase()} to call`),
+              e("strong", null, t("TD · {seat} to call", {
+                seat: String(partner.td?.seat || "?").toUpperCase() })),
               (partner.td?.diagnostics || []).map((line, index) => e("p", {
                 key: index,
-              }, line))),
+              }, translateMessage(line)))),
             partner?.status === "limit" && e("div", {
               className: "iv-process-td limit",
-            }, e("strong", null, "LIMIT · call limit reached"))))))));
+            }, e("strong", null, t("LIMIT · call limit reached")))))))));
 }
 
 export function IVScanner({ profileId }) {
@@ -834,7 +848,7 @@ export function IVScanner({ profileId }) {
 
   async function copyReport() {
     if (!reportId) return;
-    if (!window.confirm(`Copy report ${reportId}?`)) return;
+    if (!window.confirm(t("Copy report {id}?", { id: reportId }))) return;
     setError("");
     try {
       const result = await copyScannerReport(reportId);
@@ -850,9 +864,9 @@ export function IVScanner({ profileId }) {
 
   async function deleteReport() {
     if (!reportId) return;
-    if (!window.confirm(`Delete report ${reportId}?`)) return;
+    if (!window.confirm(t("Delete report {id}?", { id: reportId }))) return;
     if (!window.confirm(
-      "This is the second confirmation. Delete the report and its HTML viewer permanently?")) return;
+      t("This is the second confirmation. Delete the report and its HTML viewer permanently?"))) return;
     setError("");
     try {
       await deleteScannerReport(reportId);
@@ -988,32 +1002,32 @@ export function IVScanner({ profileId }) {
   return e("section", { className: "iv-scanner" },
     e("header", { className: "iv-header" },
       e("div", null,
-        e("span", { className: "iv-eyebrow" }, "GIBLE / DIAGNOSTICS"),
-        e("h2", null, "IV Scanner"),
-        e("p", null, "Find TD calls, missed contracts, failing contracts, and WRONG games."),
+        e("span", { className: "iv-eyebrow" }, t("GIBLE / DIAGNOSTICS")),
+        e("h2", null, t("IV Scanner")),
+        e("p", null, t("Find TD calls, missed contracts, failing contracts, and WRONG games.")),
       ),
-      e("span", { className: "iv-scope-chip" }, "NORTH OPENS 1NT"),
+      e("span", { className: "iv-scope-chip" }, t("NORTH OPENS 1NT")),
     ),
     e("div", { className: "iv-main" },
       e("section", { className: "iv-control" },
         e("div", { className: "iv-control-title" },
-          e("div", null, e("span", { className: "iv-eyebrow" }, "01 / SAMPLE"),
-            e("h3", null, "Set the scan")),
-          e("span", null, `${Number.isFinite(planned) ? planned : "—"} N/S pairs planned`),
+          e("div", null, e("span", { className: "iv-eyebrow" }, t("01 / SAMPLE")),
+            e("h3", null, t("Set the scan"))),
+          e("span", null, t("{count} N/S pairs planned", { count: Number.isFinite(planned) ? planned : "—" })),
         ),
         e("div", { className: "iv-fields" },
-          e("label", null, "South HCP from", e("input", { type: "number", min: 0, max: 22, value: hcpMin,
+          e("label", null, t("South HCP from"), e("input", { type: "number", min: 0, max: 22, value: hcpMin,
             onChange: (event) => setHcpMin(event.target.value) })),
-          e("label", null, "to", e("input", { type: "number", min: 0, max: 22, value: hcpMax,
+          e("label", null, t("to"), e("input", { type: "number", min: 0, max: 22, value: hcpMax,
             onChange: (event) => setHcpMax(event.target.value) })),
-          e("label", { className: "iv-cap-field" }, "North cap",
+          e("label", { className: "iv-cap-field" }, t("North cap"),
             e("input", { type: "number", min: 1, max: 20, value: northCap,
               onChange: (event) => {
                 const next = event.target.value;
                 setNorthCap(next);
                 if (linkCaps) setSouthCap(next);
               } })),
-          e("label", { className: "iv-cap-field" }, "South cap",
+          e("label", { className: "iv-cap-field" }, t("South cap"),
             e("input", { type: "number", min: 1, max: 20, value: southCap,
               onChange: (event) => {
                 const next = event.target.value;
@@ -1027,103 +1041,102 @@ export function IVScanner({ profileId }) {
                 setLinkCaps(linked);
                 if (linked) setSouthCap(northCap);
               } }),
-            e("span", null, "🔗 Link caps"),
-            e("small", null, "both change together")),
-          e("label", null, "E/W deals per pair", e("input", { type: "number", min: 1, max: 20, value: ewSamples,
+            e("span", null, t("🔗 Link caps")),
+            e("small", null, t("both change together"))),
+          e("label", null, t("E/W deals per pair"), e("input", { type: "number", min: 1, max: 20, value: ewSamples,
             onChange: (event) => setEwSamples(event.target.value) })),
-          e("label", null, "Scout pairs per cell", e("input", { type: "number", min: 1, max: 20,
+          e("label", null, t("Scout pairs per cell"), e("input", { type: "number", min: 1, max: 20,
             value: scoutPairs, onChange: (event) => setScoutPairs(event.target.value) })),
-          e("label", null, "Scout E/W deals", e("input", { type: "number", min: 1, max: 20,
+          e("label", null, t("Scout E/W deals"), e("input", { type: "number", min: 1, max: 20,
             value: scoutEwSamples, onChange: (event) => setScoutEwSamples(event.target.value) })),
-          e("label", null, "New pairs per suspicious process", e("input", {
+          e("label", null, t("New pairs per suspicious process"), e("input", {
             type: "number", min: 1, max: 20, value: validationPairs,
             onChange: (event) => setValidationPairs(event.target.value) })),
-          e("label", null, "Processes to confirm", e("input", { type: "number", min: 1,
+          e("label", null, t("Processes to confirm"), e("input", { type: "number", min: 1,
             max: 200, value: maxReviewProcesses,
             onChange: (event) => setMaxReviewProcesses(event.target.value) })),
-          e("label", null, "Seed", e("input", { type: "number", min: 0, value: seed,
+          e("label", null, t("Seed"), e("input", { type: "number", min: 0, value: seed,
             onChange: (event) => setSeed(event.target.value) })),
         ),
         e("div", { className: "iv-run-row" },
           e("button", { className: "primary", onClick: startScan, disabled: running },
-            running ? "Scan running…" : "Start scan"),
+            running ? t("Scan running…") : t("Start scan")),
           e("button", {
             className: "iv-stop-button", onClick: stopScan,
             disabled: !running || run?.mode === "complete" || run?.stop_requested,
-          }, run?.stop_requested ? "Stopping…" : "Stop scan"),
+          }, run?.stop_requested ? t("Stopping…") : t("Stop scan")),
           e("button", {
             className: "iv-complete-button", onClick: completeReport,
             disabled: running || !reportId,
-            title: "Re-bid every stored hand, update changed processes, then fill N/S caps",
-          }, "Complete report"),
-          e("span", null, `North 1NT · all ${FULL_SCAN_SHAPES} South shapes · scout, then independent confirmation`),
+            title: t("Re-bid every stored hand, update changed processes, then fill N/S caps"),
+          }, t("Complete report")),
+          e("span", null, t("North 1NT · all {count} South shapes · scout, then independent confirmation", { count: FULL_SCAN_SHAPES })),
         ),
         run && e("div", { className: `iv-progress iv-progress-${run.status}`, role: "status" },
           e("div", null,
             e("strong", null, run.status === "completed"
-              ? (run.mode === "complete" ? "Report complete" : "Scan complete")
-              : run.status === "stopped" ? "Scan stopped"
+              ? (run.mode === "complete" ? t("Report complete") : t("Scan complete"))
+              : run.status === "stopped" ? t("Scan stopped")
               : run.status === "failed" ? (run.mode === "complete"
-                ? "Report completion failed" : "Scan failed")
-              : run.mode === "complete" ? "Completing report"
-                : run.phase === "validation" ? "Confirming suspicious processes"
-                  : "Exploring auctions"),
-            e("span", null, `${run.completed_pairs}/${run.planned_pairs} pairs · ${run.dds_boards} DDS boards`),
+                ? t("Report completion failed") : t("Scan failed"))
+              : run.mode === "complete" ? t("Completing report")
+                : run.phase === "validation" ? t("Confirming suspicious processes")
+                  : t("Exploring auctions")),
+            e("span", null, t("{done}/{planned} pairs · {boards} DDS boards", {
+              done: run.completed_pairs, planned: run.planned_pairs, boards: run.dds_boards })),
           ),
           e("div", { className: "iv-progress-track" },
             e("div", { style: { width: `${run.planned_pairs ? 100 * run.completed_pairs / run.planned_pairs : 0}%` } })),
-          run.error && e("p", null, run.error),
+          run.error && e("p", null, translateMessage(run.error)),
         ),
-        error && e("p", { className: "iv-error", role: "alert" }, error),
+        error && e("p", { className: "iv-error", role: "alert" }, translateMessage(error)),
       ),
       e("section", { className: "iv-results" },
         e("div", { className: "iv-results-top" },
-          e("div", null, e("span", { className: "iv-eyebrow" }, "02 / INSPECT"), e("h3", null, "Findings")),
-          e("label", null, "Report", e("select", { value: reportId,
+          e("div", null, e("span", { className: "iv-eyebrow" }, t("02 / INSPECT")), e("h3", null, t("Findings"))),
+          e("label", null, t("Report"), e("select", { value: reportId,
             onChange: (event) => { manualReport.current = true; setReportId(event.target.value); setCategory("all"); setSearch(""); } },
-            reports.length === 0 && e("option", { value: "" }, "No saved scans"),
+            reports.length === 0 && e("option", { value: "" }, t("No saved scans")),
             reports.map((item) => e("option", { key: item.id, value: item.id },
-              `${item.id} · ${item.summary?.pairs ?? 0} pairs`)),
+              `${item.id} · ${t("{count} pairs", { count: item.summary?.pairs ?? 0 })}`)),
           )),
           e("div", { className: "iv-report-actions" },
             e("button", {
               type: "button", onClick: copyReport,
               disabled: running || !reportId,
-              title: "Duplicate this report and its HTML viewer",
-            }, "Copy report"),
+              title: t("Duplicate this report and its HTML viewer"),
+            }, t("Copy report")),
             e("button", {
               type: "button", className: "danger", onClick: deleteReport,
               disabled: running || !reportId,
-              title: "Delete this report after two confirmations",
-            }, "Delete report")),
+              title: t("Delete this report after two confirmations"),
+            }, t("Delete report"))),
         ),
         report && e("div", { className: "iv-summary-line" },
-          `${report.summary?.pairs ?? 0} N/S pairs · ${report.summary?.dds_boards ?? 0} DDS boards · `,
-          `${report.summary?.overflow ?? 0} overflow hands (weighted, not stored) · `,
-          `${report.summary?.unassessed ?? 0} completed cases without enough comparable boards`),
+          t("{pairs} N/S pairs · {boards} DDS boards · {overflow} overflow hands (weighted, not stored) · {unassessed} completed cases without enough comparable boards", {
+            pairs: report.summary?.pairs ?? 0, boards: report.summary?.dds_boards ?? 0,
+            overflow: report.summary?.overflow ?? 0, unassessed: report.summary?.unassessed ?? 0 })),
         report?.stage_counts && e("p", { className: "iv-completion-note" },
-          `Scout: ${report.stage_counts.scout?.pairs ?? 0} pairs / `
-          + `${report.stage_counts.scout?.dds_boards ?? 0} boards · `
-          + `Independent confirmation: ${report.stage_counts.validation?.pairs ?? 0} pairs / `
-          + `${report.stage_counts.validation?.dds_boards ?? 0} boards. `
-          + "Tree results use confirmation samples when available."),
+          t("Scout: {scoutPairs} pairs / {scoutBoards} boards · Independent confirmation: {pairs} pairs / {boards} boards. Tree results use confirmation samples when available.", {
+            scoutPairs: report.stage_counts.scout?.pairs ?? 0,
+            scoutBoards: report.stage_counts.scout?.dds_boards ?? 0,
+            pairs: report.stage_counts.validation?.pairs ?? 0,
+            boards: report.stage_counts.validation?.dds_boards ?? 0 })),
         report && !report.partner_matching && !report.two_stage && e("p", {
           className: "iv-completion-note warn",
-        }, "This report predates process partner matching. "
-          + "Restart the backend if needed, rerun the scan, or use "
-          + "Complete report to add the missing partner matches."),
+        }, t("This report predates process partner matching. Restart the backend if needed, rerun the scan, or use Complete report to add the missing partner matches.")),
         report?.completion && e("p", { className: "iv-completion-note" },
-          `Completed report · ${report.completion.rebidded_pairs ?? 0} hands re-bid · `
-          + `${report.completion.changed_pairs ?? 0} process changes · `
-          + `${report.completion.added_pairs ?? 0} hands added · `
-          + `${report.completion.remaining_deficits?.length ?? 0} cap deficits remain`),
+          t("Completed report · {rebid} hands re-bid · {changed} process changes · {added} hands added · {deficits} cap deficits remain", {
+            rebid: report.completion.rebidded_pairs ?? 0, changed: report.completion.changed_pairs ?? 0,
+            added: report.completion.added_pairs ?? 0,
+            deficits: report.completion.remaining_deficits?.length ?? 0 })),
         report && e("div", { className: "iv-thresholds", role: "group",
-          "aria-label": "Alarm thresholds" },
+          "aria-label": t("Alarm thresholds") },
           e("div", { className: "iv-thresholds-head" },
-            e("span", { className: "iv-eyebrow" }, "ALARM THRESHOLDS"),
-            e("span", null, "TD has no threshold"),
+            e("span", { className: "iv-eyebrow" }, t("ALARM THRESHOLDS")),
+            e("span", null, t("TD has no threshold")),
             e("button", { type: "button",
-              onClick: () => setThresholds(DEFAULT_THRESHOLDS) }, "Reset")),
+              onClick: () => setThresholds(DEFAULT_THRESHOLDS) }, t("Reset"))),
           e("div", { className: "iv-threshold-grid" },
             THRESHOLD_CONTROLS.map((control) => e(ThresholdControl, {
               key: control.key, control,
@@ -1134,36 +1147,36 @@ export function IVScanner({ profileId }) {
             }))),
         ),
         report && e("div", { className: "iv-view-switch", role: "group",
-          "aria-label": "Scanner view" },
+          "aria-label": t("Scanner view") },
           e("button", {
             type: "button", className: view === "process-tree" ? "active" : "",
             "aria-pressed": view === "process-tree",
             onClick: () => { setView("process-tree"); setCategory("all"); },
-          }, "Process · Tree"),
+          }, t("Process · Tree")),
           e("button", {
             type: "button",
             className: view === "process-findings" ? "active" : "",
             "aria-pressed": view === "process-findings",
             onClick: () => { setView("process-findings"); setCategory("all"); },
-          }, "Process · Findings"),
+          }, t("Process · Findings")),
           e("button", {
             type: "button",
             className: view === "process-overview" ? "active" : "",
             "aria-pressed": view === "process-overview",
             onClick: () => { setView("process-overview"); setCategory("all"); },
-          }, "Process · Overview"),
+          }, t("Process · Overview")),
           e("button", {
             type: "button",
             className: view === "cell-findings" ? "active" : "",
             "aria-pressed": view === "cell-findings",
             onClick: () => { setView("cell-findings"); setCategory("all"); },
-          }, "Cell · Findings"),
+          }, t("Cell · Findings")),
           e("button", {
             type: "button",
             className: view === "cell-overview" ? "active" : "",
             "aria-pressed": view === "cell-overview",
             onClick: () => { setView("cell-overview"); setCategory("all"); },
-          }, "Cell · Overview"),
+          }, t("Cell · Overview")),
         ),
         e("div", { className: "iv-categories" },
           Object.entries(CATEGORY).map(([key, item], index) => e("button", {
@@ -1175,9 +1188,9 @@ export function IVScanner({ profileId }) {
               setCategory(category === key ? "all" : key);
             },
             "aria-pressed": category === key,
-          }, e("span", null, `0${index + 1} / ${item.title}`),
+          }, e("span", null, `0${index + 1} / ${t(item.title)}`),
           e("strong", null, displayCounts[key]),
-          e("small", null, item.detail))),
+          e("small", null, t(item.detail)))),
         ),
         isProcessView
           ? e(ProcessView, {
@@ -1189,39 +1202,42 @@ export function IVScanner({ profileId }) {
           : e("div", { className: "iv-inspection" },
           e("div", { className: "iv-list" },
             e("div", { className: "iv-list-tools" },
-              e("span", null, busy ? "Loading…" : (
+              e("span", null, busy ? t("Loading…") : (
                 view === "cell-overview"
-                  ? `all ${pagination.total} cell·process groups · page ${pagination.page}/${pagination.pages}`
-                  : `${findingsGroups.length} findings · ${matchingPairs} N/S pairs`)),
-              e("input", { type: "search", placeholder: "Find deal #, auction, hand", value: search,
-                "aria-label": "Search scanner findings", onChange: (event) => setSearch(event.target.value) }),
+                  ? t("all {total} cell·process groups · page {page}/{pages}", {
+                    total: pagination.total, page: pagination.page, pages: pagination.pages })
+                  : t("{findings} findings · {pairs} N/S pairs", {
+                    findings: findingsGroups.length, pairs: matchingPairs }))),
+              e("input", { type: "search", placeholder: t("Find deal #, auction, hand"), value: search,
+                "aria-label": t("Search scanner findings"), onChange: (event) => setSearch(event.target.value) }),
               category !== "all" && view === "cell-findings" && e("button", {
                 onClick: () => setCategory("all"),
-              }, "Show all"),
+              }, t("Show all")),
             ),
             view === "cell-overview" && e("div", { className: "iv-pager" },
               e("button", {
-                type: "button", "aria-label": "Previous overview page",
+                type: "button", "aria-label": t("Previous overview page"),
                 disabled: pagination.page <= 1,
                 onClick: () => setPage((current) => Math.max(1, current - 1)),
-              }, "‹ Prev"),
+              }, t("‹ Prev")),
               e("span", null,
-                `Page ${pagination.page} / ${pagination.pages} · `
-                + `${pagination.start}–${pagination.end} of ${pagination.total}`),
+                t("Page {page} / {pages} · {start}–{end} of {total}", {
+                  page: pagination.page, pages: pagination.pages, start: pagination.start,
+                  end: pagination.end, total: pagination.total })),
               e("button", {
-                type: "button", "aria-label": "Next overview page",
+                type: "button", "aria-label": t("Next overview page"),
                 disabled: pagination.page >= pagination.pages,
                 onClick: () => setPage((current) => (
                   Math.min(pagination.pages, current + 1))),
-              }, "Next ›"),
+              }, t("Next ›")),
             ),
             e("div", { className: "iv-list-scroll" },
               visibleGroups.length === 0 && e("p", { className: "iv-empty-list" },
                 report
                   ? (view === "cell-overview"
-                    ? "No cell·process groups match this search."
-                    : "No findings match the current filters and thresholds.")
-                  : "Choose or run a scan to see findings."),
+                    ? t("No cell·process groups match this search.")
+                    : t("No findings match the current filters and thresholds."))
+                  : t("Choose or run a scan to see findings.")),
               visibleGroups.map((group) => {
                 const categories = groupCategories(group, thresholds);
                 const first = group.pairs?.[0];
@@ -1231,20 +1247,22 @@ export function IVScanner({ profileId }) {
                   onClick: () => setSelectedGroupId(group.id),
                 },
                   e("span", { className: "iv-case-top" },
-                    e("strong", null, `${group.actual_pair_count} NS pair${group.actual_pair_count === 1 ? "" : "s"}`),
+                    e("strong", null, group.actual_pair_count === 1
+                      ? t("1 NS pair") : t("{count} NS pairs", { count: group.actual_pair_count })),
                     e("span", null,
-                      `${report?.budget?.ew_samples ?? "—"} EW samples`
+                      t("{count} EW samples", { count: report?.budget?.ew_samples ?? "—" })
                       + (makeRate(first?.rates) == null ? ""
-                        : ` · MAKE ${pct(makeRate(first.rates))}`))),
+                        : ` · ${t("MAKE")} ${pct(makeRate(first.rates))}`))),
                   e("span", { className: "iv-case-tags" },
-                    categories.map((key) => e("b", { key, className: `iv-tag iv-tag-${key}` }, CATEGORY[key]?.title || key)),
+                    categories.map((key) => e("b", { key, className: `iv-tag iv-tag-${key}` }, t(CATEGORY[key]?.title || key))),
                     categories.length === 0 && view === "cell-overview" && e("b", {
                       className: "iv-tag iv-tag-clean",
-                    }, "CLEAN"),
+                    }, t("CLEAN")),
                     group.incomplete && e("b", { className: "iv-tag iv-tag-block" },
-                      `CELL ${group.actual_pair_count}/${group.expected_pair_count}`)),
+                      t("CELL {actual}/{expected}", {
+                        actual: group.actual_pair_count, expected: group.expected_pair_count }))),
                   e("span", { className: "iv-case-auction" },
-                    `South ${group.south_hcp ?? "?"} HCP · ${(group.south_shape || []).join("–") || "?"} · ${group.auction || first?.auction || "—"}`),
+                    `${t("South")} ${group.south_hcp ?? "?"} HCP · ${(group.south_shape || []).join("–") || "?"} · ${group.auction || first?.auction || "—"}`),
                 );
               }),
             ),
@@ -1252,7 +1270,7 @@ export function IVScanner({ profileId }) {
           e("div", { className: "iv-pair-workspace" },
             selectedGroup && e("div", {
               className: "iv-pair-rail", role: "group",
-              "aria-label": "N/S pairs in the selected cell",
+              "aria-label": t("N/S pairs in the selected cell"),
             },
               selectedGroup.pairs.map((pair) => pairRailButton(
                 pair, pair.id === selectedPair?.id,
@@ -1262,7 +1280,7 @@ export function IVScanner({ profileId }) {
           ),
         ),
         e("p", { className: "iv-method" },
-          "DDS compares complete four-hand deals. Pairs in one sampling cell with the same complete auction pool their DDS boards; different auctions become separate cells. These rates are diagnostic samples, not estimates of actual declarer play."),
+          t("DDS compares complete four-hand deals. Pairs in one sampling cell with the same complete auction pool their DDS boards; different auctions become separate cells. These rates are diagnostic samples, not estimates of actual declarer play.")),
       ),
     ),
   );

@@ -6,6 +6,7 @@ import {
   handSummary,
   logicHint,
   rankLabel,
+  seatName,
   suitClass,
   suitSymbol,
 } from "../lib/bridge.js";
@@ -13,6 +14,7 @@ import {
 import { SEATS, SUITS, compactHand, normalizeHolding } from "../lib/deal.js";
 import { analyzeContracts, analyzeRoutes } from "../api/gibleApi.js";
 import { actorForAuction, buildContractAnalysisRequest, buildRouteAnalysisRequest } from "../lib/contractAnalysis.js";
+import { t, translateMessage } from "../lib/i18n.js";
 
 const SUIT_NAMES = { S: "spades", H: "hearts", D: "diamonds", C: "clubs" };
 
@@ -44,76 +46,77 @@ export function BridgePanel({
   return e("section", { className: "bridge-panel" },
     e("div", { className: "deal-toolbar" },
       e("div", { className: "deal-actions" },
-        e("button", { className: "primary", onClick: onRandomDeal }, "Random deal"),
+        e("button", { className: "primary", onClick: onRandomDeal }, t("Random deal")),
         e("button", {
           className: "ghost", onClick: onCompleteOpponents, disabled: !canCompleteOpponents,
           title: canCompleteOpponents
-            ? "Keep N/S hands and randomly deal the remaining 26 cards to E/W"
-            : "Enter 13 valid cards in each N/S hand, with no duplicates, to fill E/W",
-        }, "Fill E/W hands"),
-        e("button", { className: "ghost", onClick: onClearOpponents }, "Clear E/W hands"),
+            ? t("Keep N/S hands and randomly deal the remaining 26 cards to E/W")
+            : t("Enter 13 valid cards in each N/S hand, with no duplicates, to fill E/W"),
+        }, t("Fill E/W hands")),
+        e("button", { className: "ghost", onClick: onClearOpponents }, t("Clear E/W hands")),
         e("button", {
           className: "ghost", "aria-pressed": showOpponents,
           onClick: () => setShowOpponents(!showOpponents),
-        }, showOpponents ? "Hide E/W hands" : "Show E/W hands"),
+        }, showOpponents ? t("Hide E/W hands") : t("Show E/W hands")),
       ),
       e("div", { className: validation.valid ? "deal-health valid" : "deal-health invalid", role: "status" },
-        validation.valid ? "52 cards · Valid deal" : "Check hands before bidding",
+        validation.valid ? t("52 cards · Valid deal") : t("Check hands before bidding"),
       ),
     ),
     e("div", { className: "training-toolbar" },
-      e("label", null, "Training", e("select", { "aria-label": "Training mode", value: trainingMode,
+      e("label", null, t("Training"), e("select", { "aria-label": t("Training mode"), value: trainingMode,
         onChange: (event) => setTrainingMode(event.target.value) },
-        e("option", { value: "off" }, "Off"),
-        e("option", { value: "opening" }, "Specified opening"),
-        e("option", { value: "response" }, "Opening + response"))),
+        e("option", { value: "off" }, t("Off")),
+        e("option", { value: "opening" }, t("Specified opening")),
+        e("option", { value: "response" }, t("Opening + response")))),
       trainingMode !== "off" && e(React.Fragment, null,
-        e("label", null, "Opening", e("input", { "aria-label": "Target opening", value: targetOpening,
+        e("label", null, t("Opening"), e("input", { "aria-label": t("Target opening"), value: targetOpening,
           onChange: (event) => setTargetOpening(event.target.value), placeholder: "1NT", list: "training-openings" })),
         e("datalist", { id: "training-openings" }, ["1NT", "1C", "1D", "1H", "1S", "2C", "2D", "2H", "2S"].map(
           (call) => e("option", { key: call, value: call }))),
-        trainingMode === "response" && e("label", null, "Response", e("input", {
-          "aria-label": "Target response", value: targetResponse,
+        trainingMode === "response" && e("label", null, t("Response"), e("input", {
+          "aria-label": t("Target response"), value: targetResponse,
           onChange: (event) => setTargetResponse(event.target.value), placeholder: "4C", list: "training-responses" })),
         e("datalist", { id: "training-responses" }, ["4C", "4D", "2C", "2D", "2H", "2S", "3NT"].map(
           (call) => e("option", { key: call, value: call }))),
-        e("label", null, "Opener", e("select", { "aria-label": "Training opener", value: targetOpener,
+        e("label", null, t("Opener"), e("select", { "aria-label": t("Training opener"), value: targetOpener,
           onChange: (event) => setTargetOpener(event.target.value) },
-          [["ns", "North or South"], ["ew", "East or West"], ["random", "Random"],
-            ["n", "North"], ["e", "East"], ["s", "South"], ["w", "West"]].map(
+          [["ns", t("North or South")], ["ew", t("East or West")], ["random", t("Random")],
+            ["n", t("North")], ["e", t("East")], ["s", t("South")], ["w", t("West")]].map(
             ([value, label]) => e("option", { key: value, value }, label)))),
-        e("label", null, "Resp HCP", e("span", { className: "training-pair" },
-          e("input", { "aria-label": "Responder min HCP", value: responderHcpMin,
+        e("label", null, t("Resp HCP"), e("span", { className: "training-pair" },
+          e("input", { "aria-label": t("Responder min HCP"), value: responderHcpMin,
             onChange: (event) => setResponderHcpMin(event.target.value),
-            placeholder: "min", inputMode: "numeric" }),
+            placeholder: t("min"), inputMode: "numeric" }),
           e("span", null, "–"),
-          e("input", { "aria-label": "Responder max HCP", value: responderHcpMax,
+          e("input", { "aria-label": t("Responder max HCP"), value: responderHcpMax,
             onChange: (event) => setResponderHcpMax(event.target.value),
-            placeholder: "max", inputMode: "numeric" }))),
-        e("label", null, "Resp suits", e("span", { className: "training-lengths" },
+            placeholder: t("max"), inputMode: "numeric" }))),
+        e("label", null, t("Resp suits"), e("span", { className: "training-lengths" },
           ["S", "H", "D", "C"].map((suit) => e("span", {
             key: suit, className: `training-length ${suitClass(suit)}` },
             e("b", null, suitSymbol(suit)),
             e("input", {
-              "aria-label": `Responder ${suit} length range`,
+              "aria-label": t("Responder {suit} length range", { suit: t(SUIT_NAMES[suit]) }),
               value: responderLengths[suit],
               onChange: (event) => setResponderLengths({
                 ...responderLengths, [suit]: event.target.value }),
               placeholder: "2-6", inputMode: "numeric" }))))),
-        e("label", null, "Seed", e("input", { "aria-label": "Training seed", value: trainingSeed,
-          onChange: (event) => setTrainingSeed(event.target.value), placeholder: "Random", inputMode: "numeric" })),
+        e("label", null, t("Seed"), e("input", { "aria-label": t("Training seed"), value: trainingSeed,
+          onChange: (event) => setTrainingSeed(event.target.value), placeholder: t("Random"), inputMode: "numeric" })),
         trainingLoading
-          ? e("button", { className: "ghost", onClick: onCancelTraining }, "Cancel search")
-          : e("button", { className: "primary", onClick: onGenerateTraining }, "Generate matching deal"),
+          ? e("button", { className: "ghost", onClick: onCancelTraining }, t("Cancel search"))
+          : e("button", { className: "primary", onClick: onGenerateTraining }, t("Generate matching deal")),
         trainingResult?.status === "matched" && e("span", { className: "training-match", role: "status" },
-          `Matched after ${trainingResult.attempts} deals · ${trainingResult.opener.toUpperCase()} opens`),
+          t("Matched after {attempts} deals · {seat} opens", {
+            attempts: trainingResult.attempts, seat: trainingResult.opener.toUpperCase() })),
       ),
     ),
     e("div", { className: "bridge-layout" },
       e("div", { className: `bridge-table${showOpponents ? " opponents-visible" : ""}` },
-        station("n", "north", "North"),
-        showOpponents ? station("w", "west", "West", true)
-          : e(SeatPanel, { seat: "west", label: "West", validation: validation.hands.w, vulnerable: isSeatVulnerable("west", vulnerability) }),
+        station("n", "north", t("North")),
+        showOpponents ? station("w", "west", t("West"), true)
+          : e(SeatPanel, { seat: "west", label: t("West"), validation: validation.hands.w, vulnerable: isSeatVulnerable("west", vulnerability) }),
         e("div", { className: "auction-center" },
           e(AuctionPanel, { records: visibleRecords, dealer, vulnerability, loading: simulationLoading,
             invalid: !validation.valid, blocked, limited: simulation?.status === "limit" }),
@@ -126,20 +129,20 @@ export function BridgePanel({
             dealer, setDealer, vulnerability, setVulnerability,
           }),
         ),
-        showOpponents ? station("e", "east", "East", true)
-          : e(SeatPanel, { seat: "east", label: "East", validation: validation.hands.e, vulnerable: isSeatVulnerable("east", vulnerability) }),
-        station("s", "south", "South"),
+        showOpponents ? station("e", "east", t("East"), true)
+          : e(SeatPanel, { seat: "east", label: t("East"), validation: validation.hands.e, vulnerable: isSeatVulnerable("east", vulnerability) }),
+        station("s", "south", t("South")),
       ),
     ),
-    e("div", { className: "deal-help" }, "A K Q J T / 10–2 · Blank or - = void · ← → at field edges changes suit · Fill/Clear E/W hands keeps N/S · Training evaluates the selected profile; unsupported calls are reported"),
+    e("div", { className: "deal-help" }, t("A K Q J T / 10–2 · Blank or - = void · ← → at field edges changes suit · Fill/Clear E/W hands keeps N/S · Training evaluates the selected profile; unsupported calls are reported")),
     e("section", { className: "analysis-tools" },
       e("div", { className: "analysis-tools-header" },
-        e("span", null, "Analysis tools"),
+        e("span", null, t("Analysis tools")),
         e("button", {
           type: "button", className: "ghost", "aria-controls": "analysis-tools-content",
           "aria-expanded": showAnalysisTools,
           onClick: () => setShowAnalysisTools((visible) => !visible),
-        }, showAnalysisTools ? "Hide analysis tools" : "Show analysis tools"),
+        }, showAnalysisTools ? t("Hide analysis tools") : t("Show analysis tools")),
       ),
       e("div", { id: "analysis-tools-content", className: "analysis-tools-content", hidden: !showAnalysisTools },
         e(ContractAnalysis, { profileId, deal, dealer, vulnerability,
@@ -192,36 +195,45 @@ function RouteExperiment({ profileId, deal, dealer, vulnerability, calls, valid,
     }
   }
 
-  return e("section", { className: "contract-analysis", "aria-label": "Route experiment" },
+  return e("section", { className: "contract-analysis", "aria-label": t("Route experiment") },
     e("div", { className: "contract-analysis-heading" },
-      e("h3", null, "Compare bidding routes"),
-      e("p", null, "At the first response to 1NT, try calls on the same possible deals. Missing continuations count as TD, not failed contracts. This report does not rank calls.")),
+      e("h3", null, t("Compare bidding routes")),
+      e("p", null, t("At the first response to 1NT, try calls on the same possible deals. Missing continuations count as TD, not failed contracts. This report does not rank calls."))),
     e("div", { className: "contract-analysis-controls" },
-      e("label", null, "First calls", e("input", { "aria-label": "First calls to compare",
+      e("label", null, t("First calls"), e("input", { "aria-label": t("First calls to compare"),
         value: routes, onChange: (event) => { setRoutes(event.target.value); setResult(null); setError(""); },
         placeholder: "4C, 2D" })),
-      e("label", null, "Seed (optional)", e("input", { "aria-label": "Route experiment seed",
+      e("label", null, t("Seed (optional)"), e("input", { "aria-label": t("Route experiment seed"),
         value: seed, onChange: (event) => { setSeed(event.target.value); setResult(null); setError(""); },
-        placeholder: "Random" })),
+        placeholder: t("Random") })),
       e("button", { className: "ghost", disabled: !canRun || loading || !routes.trim(),
-        onClick: runExperiment }, loading ? "Comparing..." : "Compare routes"),
+        onClick: runExperiment }, loading ? t("Comparing...") : t("Compare routes")),
     ),
     !canRun && e("p", { className: "contract-analysis-hint" },
-      !valid ? "Complete a valid deal first." : "Step to a North or South first response to 1NT."),
-    error && e("p", { className: "contract-analysis-error", role: "alert" }, error),
+      !valid ? t("Complete a valid deal first.") : t("Step to a North or South first response to 1NT.")),
+    error && e("p", { className: "contract-analysis-error", role: "alert" }, translateMessage(error)),
     result && e("div", { className: "contract-analysis-results", role: "status" },
-      e("p", null, `${result.sample_count} shared sampled deals · ${result.attempts} attempts · seed ${result.seed} · opponents pass · solver ${result.solver?.package ?? "unknown"}${result.solver?.version ? ` ${result.solver.version}` : ""}`),
+      e("p", null, t("{deals} shared sampled deals · {attempts} attempts · seed {seed} · opponents pass · solver {solver}", {
+        deals: result.sample_count, attempts: result.attempts, seed: result.seed,
+        solver: [result.solver?.package ?? t("unknown"), result.solver?.version].filter(Boolean).join(" ") })),
       e("ul", null, result.routes.map((route) => e("li", { key: route.first_call },
         e("strong", null, route.first_call),
         e("span", null, route.status === "unavailable"
-          ? `Route unavailable: ${route.reason}`
-          : `${route.completed}/${result.sample_count} completed · ${route.made} made, ${route.failed} failed · ${route.blocked} TD`),
+          ? t("Route unavailable: {reason}", { reason: translateMessage(route.reason) })
+          : t("{completed}/{total} completed · {made} made, {failed} failed · {blocked} TD", {
+            completed: route.completed, total: result.sample_count, made: route.made,
+            failed: route.failed, blocked: route.blocked })),
         route.completion_interval_95 && e("span", null,
-          `Making rate ${Math.round(route.completion_rate * 100)}% · 95% interval ${Math.round(route.completion_interval_95[0] * 100)}–${Math.round(route.completion_interval_95[1] * 100)}%`),
+          t("Making rate {rate}% · 95% interval {low}–{high}%", {
+            rate: Math.round(route.completion_rate * 100),
+            low: Math.round(route.completion_interval_95[0] * 100),
+            high: Math.round(route.completion_interval_95[1] * 100) })),
         route.contracts.map((contract) => e("span", { key: `${contract.contract}-${contract.declarer}` },
-          `${contract.contract} ${contract.declarer.toUpperCase()}: ${contract.made}/${contract.count} made`)),
+          t("{contract}: {made}/{total} made", {
+            contract: `${contract.contract} ${contract.declarer.toUpperCase()}`,
+            made: contract.made, total: contract.count }))),
         route.block_reasons.map((blocked) => e("span", { key: blocked.reason },
-          `${blocked.count} TD: ${blocked.reason}`)),
+          `${blocked.count} TD: ${translateMessage(blocked.reason)}`)),
       ))),
     ),
   );
@@ -266,30 +278,33 @@ function ContractAnalysis({ profileId, deal, dealer, vulnerability, calls, valid
     }
   }
 
-  return e("section", { className: "contract-analysis", "aria-label": "Contract analysis" },
+  return e("section", { className: "contract-analysis", "aria-label": t("Contract analysis") },
     e("div", { className: "contract-analysis-heading" },
-      e("h3", null, "Contract analysis"),
-      e("p", null, "Enter specific contracts to estimate how often each is made. This does not choose a bid.")),
+      e("h3", null, t("Contract analysis")),
+      e("p", null, t("Enter specific contracts to estimate how often each is made. This does not choose a bid."))),
     e("div", { className: "contract-analysis-controls" },
-      e("label", null, "Contracts", e("input", { "aria-label": "Contracts to analyze",
+      e("label", null, t("Contracts"), e("input", { "aria-label": t("Contracts to analyze"),
         value: targets, onChange: (event) => { setTargets(event.target.value); setResult(null); setError(""); },
         placeholder: "4HN, 6HN" })),
-      e("label", null, "Seed (optional)", e("input", { "aria-label": "Analysis seed",
+      e("label", null, t("Seed (optional)"), e("input", { "aria-label": t("Analysis seed"),
         value: seed, onChange: (event) => { setSeed(event.target.value); setResult(null); setError(""); },
-        placeholder: "Random" })),
+        placeholder: t("Random") })),
       e("button", { className: "ghost", disabled: !canAnalyze || loading || !targets.trim(),
-        onClick: runAnalysis }, loading ? "Analyzing..." : "Analyze"),
+        onClick: runAnalysis }, loading ? t("Analyzing...") : t("Analyze")),
     ),
     !canAnalyze && e("p", { className: "contract-analysis-hint" },
-      !valid ? "Complete a valid deal first." : !calls.length ? "Show an auction call first."
-        : "Step to a North or South turn to analyze that player's hand."),
-    error && e("p", { className: "contract-analysis-error", role: "alert" }, error),
+      !valid ? t("Complete a valid deal first.") : !calls.length ? t("Show an auction call first.")
+        : t("Step to a North or South turn to analyze that player's hand.")),
+    error && e("p", { className: "contract-analysis-error", role: "alert" }, translateMessage(error)),
     result && e("div", { className: "contract-analysis-results", role: "status" },
-      e("p", null, `${result.sample_count} sampled deals · ${result.attempts} attempts · seed ${result.seed}`),
+      e("p", null, t("{deals} sampled deals · {attempts} attempts · seed {seed}", {
+        deals: result.sample_count, attempts: result.attempts, seed: result.seed })),
       e("ul", null, result.estimates.map((estimate) => e("li", {
         key: `${estimate.contract}-${estimate.declarer}` },
         e("strong", null, `${estimate.contract} ${estimate.declarer.toUpperCase()}`),
-        e("span", null, `${estimate.made}/${estimate.sample_count} made (${Math.round(estimate.completion_rate * 100)}%)`),
+        e("span", null, t("{made}/{total} made ({rate}%)", {
+          made: estimate.made, total: estimate.sample_count,
+          rate: Math.round(estimate.completion_rate * 100) })),
       ))),
     ),
   );
@@ -322,7 +337,7 @@ function HandStation({ seat, position, label, hand, setHolding, vulnerable, vali
           e("small", null, handSummary(compactHand(displayHand))),
         ),
       ),
-      e("div", { className: "suit-inputs", role: "group", "aria-label": `${label} hand` },
+      e("div", { className: "suit-inputs", role: "group", "aria-label": t("{seat} hand", { seat: label }) },
         SUITS.map((suit, index) => {
           const errorId = `${seat}-${suit}-error`;
           return e("div", { className: "suit-field", key: suit },
@@ -331,7 +346,7 @@ function HandStation({ seat, position, label, hand, setHolding, vulnerable, vali
               e("input", {
                 ref: (element) => { inputs.current[index] = element; },
                 className: "suit-input", value: hand[suit],
-                "aria-label": `${label} ${SUIT_NAMES[suit]}`,
+                "aria-label": t("{seat} {suit}", { seat: label, suit: t(SUIT_NAMES[suit]) }),
                 "aria-invalid": validation.suitErrors[suit].length > 0,
                 "aria-describedby": validation.suitErrors[suit].length ? errorId : `${seat}-hand-status`,
                 autoComplete: "off", spellCheck: false, autoCapitalize: "characters",
@@ -341,13 +356,13 @@ function HandStation({ seat, position, label, hand, setHolding, vulnerable, vali
                 onKeyDown: (event) => moveBetweenSuits(event, index),
               }),
             ),
-            validation.suitErrors[suit].length > 0 && e("span", { id: errorId, className: "sr-only" }, validation.suitErrors[suit].join(" ")),
+            validation.suitErrors[suit].length > 0 && e("span", { id: errorId, className: "sr-only" }, validation.suitErrors[suit].map((message) => translateMessage(message)).join(" ")),
           );
         }),
       ),
       e("div", { className: validation.errors.length ? "hand-validation invalid" : "hand-validation", id: `${seat}-hand-status`, "aria-live": "polite" },
-        e("span", { className: "hand-count" }, `${validation.count} / 13 cards`),
-        validation.errors.length > 0 && e("ul", null, validation.errors.map((message) => e("li", { key: message }, message))),
+        e("span", { className: "hand-count" }, t("{count} / 13 cards", { count: validation.count })),
+        validation.errors.length > 0 && e("ul", null, validation.errors.map((message) => e("li", { key: message }, translateMessage(message)))),
       ),
     ),
   );
@@ -357,9 +372,9 @@ function SeatPanel({ seat, label, vulnerable, validation }) {
   return e("div", { className: `seat-panel ${seat}${vulnerable ? " vulnerable" : ""}` },
     e("span", { className: "seat-badge" }, label[0]),
     e("strong", null, label),
-    e("small", null, "Hidden"),
+    e("small", null, t("Hidden")),
     e("small", { className: validation.errors.length ? "hidden-hand-error" : "" },
-      validation.errors.length ? "Check hand" : `${validation.count} cards`),
+      validation.errors.length ? t("Check hand") : t("{count} cards", { count: validation.count })),
   );
 }
 
@@ -380,42 +395,42 @@ function AuctionControls({
   vulnerability,
   setVulnerability,
 }) {
-  const nextTitle = !hasSimulation || visibleCallCount === 0 ? "Start auction" : "Show next call";
+  const nextTitle = !hasSimulation || visibleCallCount === 0 ? t("Start auction") : t("Show next call");
   return e("div", { className: "auction-player" },
     e("div", { className: "auction-settings" },
       e("select", {
         value: dealer,
-        title: "Dealer",
-        "aria-label": "Dealer",
+        title: t("Dealer"),
+        "aria-label": t("Dealer"),
         onChange: (event) => setDealer(event.target.value),
       },
-        SEATS.map((seat) => e("option", { key: seat, value: seat }, `Dealer: ${seatNameShort(seat)}`)),
+        SEATS.map((seat) => e("option", { key: seat, value: seat }, t("Dealer: {seat}", { seat: seatNameShort(seat) }))),
       ),
       e("select", {
         value: vulnerability,
-        title: "Vulnerability",
-        "aria-label": "Vulnerability",
+        title: t("Vulnerability"),
+        "aria-label": t("Vulnerability"),
         onChange: (event) => setVulnerability(event.target.value),
       },
-        e("option", { value: "none" }, "Vul: None"),
-        e("option", { value: "ns" }, "Vul: N-S"),
-        e("option", { value: "ew" }, "Vul: E-W"),
-        e("option", { value: "both" }, "Vul: Both"),
+        e("option", { value: "none" }, t("Vul: None")),
+        e("option", { value: "ns" }, t("Vul: N-S")),
+        e("option", { value: "ew" }, t("Vul: E-W")),
+        e("option", { value: "both" }, t("Vul: Both")),
       ),
     ),
     e("div", { className: "transport-controls" },
       e("button", {
         className: "transport-button ghost",
         disabled: loading || !hasSimulation || !hasCalls,
-        title: "Show first call",
-        "aria-label": "Show first call",
+        title: t("Show first call"),
+        "aria-label": t("Show first call"),
         onClick: onShowFirst,
       }, "\u23ee"),
       e("button", {
         className: "transport-button ghost",
         disabled: loading || !canBack,
-        title: "Step backward",
-        "aria-label": "Step backward",
+        title: t("Step backward"),
+        "aria-label": t("Step backward"),
         onClick: onStepBackward,
       }, "\u25c0"),
       e("button", {
@@ -428,8 +443,8 @@ function AuctionControls({
       e("button", {
         className: "transport-button ghost",
         disabled: loading || replayAtEnd,
-        title: "Show full auction",
-        "aria-label": "Show full auction",
+        title: t("Show full auction"),
+        "aria-label": t("Show full auction"),
         onClick: onShowAll,
       }, "\u23ed"),
     ),
@@ -457,7 +472,7 @@ function HandDiagram({ hand }) {
             e("span", null, suitSymbol(card.suit)),
           ),
         ))
-      : e("span", { className: "card-void" }, "No cards parsed"),
+      : e("span", { className: "card-void" }, t("No cards parsed")),
   );
 }
 
@@ -512,12 +527,12 @@ function AuctionPanel({ records, dealer, vulnerability, loading, invalid, blocke
         key: seat,
       },
         e("b", null, seatNameShort(seat)),
-        dealer === seat && e("em", null, "Dealer"),
+        dealer === seat && e("em", null, t("Dealer")),
       )),
     ),
     e("div", { className: loading ? "auction-body loading" : "auction-body" },
       loading
-        ? e("div", { className: "auction-empty waiting" }, "Waiting for server...")
+        ? e("div", { className: "auction-empty waiting" }, t("Waiting for server..."))
         : rows.length
         ? rows.map((row, rowIndex) => e("div", { className: "auction-row", key: rowIndex },
             SEATS.map((seat) => {
@@ -545,21 +560,21 @@ function AuctionPanel({ records, dealer, vulnerability, loading, invalid, blocke
               }, record
                 ? e(React.Fragment, null,
                     e("span", { className: "call-text" }, callLabel(record.call)),
-                    isAlertable(record) && e("span", { className: "alert-mark", title: "Alertable call" }, "!"),
+                    isAlertable(record) && e("span", { className: "alert-mark", title: t("Alertable call") }, "!"),
                   )
                 : "");
             }),
           ))
-        : !blocked && e("div", { className: "auction-empty" }, invalid ? "Fix the highlighted hands to begin. Show E/W hands to check hidden cards." : "Press \u25b6 to begin."),
+        : !blocked && e("div", { className: "auction-empty" }, invalid ? t("Fix the highlighted hands to begin. Show E/W hands to check hidden cards.") : t("Press \u25b6 to begin.")),
       !loading && !invalid && blocked && e("div", { className: "auction-blocked", role: "status" },
         e("strong", null, `TD${blocked.seat ? ` · ${seatNameShort(blocked.seat)}` : ""}`),
-        e("p", null, "No acceptable call. Review the profile rules or change the deal to continue."),
-        e("ul", null, [...(blocked.diagnostics ?? []), ...axiomSummary(blocked.axioms)].map((line, index) =>
+        e("p", null, t("No acceptable call. Review the profile rules or change the deal to continue.")),
+        e("ul", null, [...(blocked.diagnostics ?? []).map((line) => translateMessage(line)), ...axiomSummary(blocked.axioms)].map((line, index) =>
           e("li", { key: index }, line))),
       ),
       !loading && !invalid && limited && e("div", { className: "auction-blocked", role: "status" },
-        e("strong", null, "Auction stopped at the call limit"),
-        e("p", null, "Replay shows the available calls; the auction is unfinished."),
+        e("strong", null, t("Auction stopped at the call limit")),
+        e("p", null, t("Replay shows the available calls; the auction is unfinished.")),
       ),
     ),
     tooltip && e("div", {
@@ -592,7 +607,7 @@ function isAlertable(record) {
 }
 
 function seatNameShort(seat) {
-  return { n: "North", e: "East", s: "South", w: "West" }[String(seat || "").toLowerCase()] || seat;
+  return t(seatName(seat));
 }
 
 function auctionRows(records, dealer) {
