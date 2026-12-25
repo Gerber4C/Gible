@@ -1,7 +1,7 @@
 """Mandatory decision constraints, independent of profile Policy ordering."""
 from .axiom_facts import (INVITES, configuration, gf_satisfied, is_game, loses_partner_turn,
                           natural, partner, public_facts, tags)
-from .hand_quality import (assess_quality, minor_game_control_points,
+from .hand_quality import (accepts_major_invitation, assess_quality, minor_game_control_points,
                            shapely_combined_effective_points)
 from .legality import is_call_legal, last_contract_state
 
@@ -116,6 +116,8 @@ def evaluate_axioms(auction, hand, trace, candidates, raw_config=None):
                 accepts = control_score >= special['minimum']
                 obligations.append({'kind':'minor_control_assessment','score':control_score,
                                     'minimum':special['minimum'],'scores':control_scores})
+            elif isinstance(special, dict) and special.get('mode') == 'major_quality':
+                accepts = accepts_major_invitation(hand)
             else:
                 width = high-low
                 accepts = hand.hcp >= (high if width == 1 else low+2) or (width == 2 and hand.hcp == low+1 and quality['good'])
