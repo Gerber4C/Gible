@@ -162,6 +162,12 @@ or +2. The [quick glossary](14_bidding_terminology.md) records these shorthands.
 - Ordinary 3NT invitation ignores minor length and treats the hand as featureless:
   `1NT–2C–2D/2H/2S–2NT`. Opener Passes with 15 HCP or less and bids 3NT with
   16 or more in this bounded route. Four-card-major invitations are separate.
+- **Opener's answer to a major-suit invitation** (owner, 2026-12-25) judges the
+  marginal hands by pure K-R: 15 HCP accepts with K-R 17 or more, 16 HCP accepts
+  with K-R 16 or more, 17 or more accepts and 14 declines. This covers
+  `1NT–2C–2H–2S/3H`, `1NT–2C–2S–3S`, `1NT–2C–2D–2H/2S` and the transfer
+  followed by `3M`. The answers to `2NT` after a transfer and to the two-major
+  `1NT–2D–2H–2S` still use the flat 16 HCP line.
 - A **good-suit minor invitation** seeks 3NT, not 5m. With six-plus cards and
   at least two of A/K/Q in that minor, responder transfers (`2S` to clubs,
   `2NT` to diamonds). Ordinary acceptance means responder can Pass 3m;

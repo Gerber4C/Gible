@@ -9,6 +9,7 @@ from .evaluator import evaluate_expression
 from .short_suit_valuation import splinter_adjusted_hcp
 from .hand_quality import (convention_length, inquiry_stopper,
                            minor_game_control_points, minor_slam_interest,
+                           accepts_major_invitation,
                            shapely_effective_points,
                            shapely_combined_effective_points, shapely_description_proxy)
 from .voidwood import (answer_bids, current_voidwood_trump,
@@ -1202,6 +1203,7 @@ def _base_namespace(collector: _Collector) -> dict[str, Any]:
         "inquiry_stopper": inquiry_stopper,
         "minor_game_control_points": minor_game_control_points,
         "minor_slam_interest": minor_slam_interest,
+        "accepts_major_invitation": accepts_major_invitation,
         "answer_bids": answer_bids,
         "current_voidwood_trump": current_voidwood_trump,
         "effective_keycards": effective_keycards,
