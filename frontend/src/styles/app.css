@@ -1,7 +1,7 @@
 :root {
   color: #20262d;
   background: #eef2f5;
-  font-family: Inter, Segoe UI, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: Inter, Segoe UI, system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
 }
 
 * {
@@ -105,6 +105,41 @@ button {
   color: #34424d;
   cursor: pointer;
   font-weight: 800;
+}
+
+.language-switch {
+  display: flex;
+  flex: 0 0 auto;
+  margin-top: 16px;
+  border: 1px solid #c8d1d8;
+  border-radius: 7px;
+  padding: 2px;
+  background: #f6f8fa;
+}
+
+.language-switch button {
+  flex: 1;
+  height: 28px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #34424d;
+  cursor: pointer;
+}
+
+.language-switch button.active {
+  background: #176f5d;
+  color: #fff;
+}
+
+.language-switch.compact {
+  flex-direction: column;
+  width: 40px;
+}
+
+.language-switch.compact button {
+  flex: none;
+  font-size: 12px;
 }
 
 .sidebar-rail {
