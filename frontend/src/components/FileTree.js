@@ -1,5 +1,6 @@
 import { React, e } from "../ui/react.js";
 import { buildFileTree, defaultNewFile, displayFileName, fileExtension, pathForNewFile } from "../lib/files.js";
+import { t } from "../lib/i18n.js";
 
 export function FileTree({ files, selectedFile, dirty, onSelect, onCreate, onDelete }) {
   const tree = React.useMemo(() => buildFileTree(files), [files]);
@@ -20,14 +21,14 @@ export function FileTree({ files, selectedFile, dirty, onSelect, onCreate, onDel
 
   return e("nav", { className: "file-tree" },
     e("div", { className: "file-tree-title" },
-      e("span", null, "Workspace Files"),
-      dirty && e("small", null, "unsaved"),
+      e("span", null, t("Workspace Files")),
+      dirty && e("small", null, t("unsaved")),
     ),
     e("div", { className: "file-tree-scroll" },
       tree.map((group) =>
         e("details", { className: "tree-group", key: group.id, open: true },
           e("summary", null,
-            e("span", null, group.label),
+            e("span", null, t(group.label)),
             e("button", {
               className: "mini-action",
               onClick: (event) => {
@@ -35,7 +36,7 @@ export function FileTree({ files, selectedFile, dirty, onSelect, onCreate, onDel
                 event.stopPropagation();
                 openNew(group.id);
               },
-              title: `New ${group.label.toLowerCase()} file`,
+              title: t("New {group} file", { group: t(group.label).toLowerCase() }),
             }, "+"),
           ),
           group.items.map((item) => item.children
@@ -85,8 +86,8 @@ function FileButton({ file, selectedFile, onSelect, onDelete }) {
     file.path !== "profile.bsl.py" && e("button", {
       className: "icon-action danger",
       onClick: () => onDelete(file.path),
-      title: `Delete ${file.path}`,
-    }, "Del"),
+      title: t("Delete {path}", { path: file.path }),
+    }, t("Del")),
   );
 }
 
@@ -94,36 +95,36 @@ function NewFileDialog({ draft, setDraft, onSubmit, onCancel }) {
   const path = pathForNewFile(draft);
   return e("form", { className: "new-file-form", onSubmit },
     e("div", { className: "section-title" },
-      e("h3", null, "New File"),
-      e("button", { className: "icon-action", type: "button", onClick: onCancel }, "Close"),
+      e("h3", null, t("New File")),
+      e("button", { className: "icon-action", type: "button", onClick: onCancel }, t("Close")),
     ),
     e("label", null,
-      e("span", null, "Kind"),
+      e("span", null, t("Kind")),
       e("select", {
         value: draft.kind,
         onChange: (event) => setDraft(defaultNewFile(event.target.value)),
       },
-        e("option", { value: "gadgets" }, "Gadget"),
-        e("option", { value: "policies" }, "Policy"),
-        e("option", { value: "tests" }, "Test"),
-        e("option", { value: "documents" }, "Document"),
+        e("option", { value: "gadgets" }, t("Gadget")),
+        e("option", { value: "policies" }, t("Policy")),
+        e("option", { value: "tests" }, t("Test")),
+        e("option", { value: "documents" }, t("Document")),
       ),
     ),
     draft.kind !== "policies" && e("label", null,
-      e("span", null, draft.kind === "gadgets" ? "Gadget folder" : "Folder"),
+      e("span", null, draft.kind === "gadgets" ? t("Gadget folder") : t("Folder")),
       e("input", {
         value: draft.folder,
         onChange: (event) => setDraft({ ...draft, folder: event.target.value }),
       }),
     ),
     e("label", null,
-      e("span", null, "File name"),
+      e("span", null, t("File name")),
       e("input", {
         value: draft.fileName,
         onChange: (event) => setDraft({ ...draft, fileName: event.target.value }),
       }),
     ),
     e("div", { className: "path-preview" }, path),
-    e("button", { className: "primary", type: "submit" }, "Create"),
+    e("button", { className: "primary", type: "submit" }, t("Create")),
   );
 }

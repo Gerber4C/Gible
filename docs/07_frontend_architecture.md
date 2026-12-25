@@ -60,11 +60,14 @@ frontend/
       BridgeTools.js
       CodeEditor.js
       FileTree.js
+      LanguageSwitch.js
       StructuredEditor.js
     lib/
       bridge.js
       bsl.js
       files.js
+      i18n.js
+      zh.js
     styles/
       app.css
     ui/
@@ -178,6 +181,15 @@ frontend/
 - Generates default source for new Gadget, Policy, Test, and Document files.
 - Classifies file paths for editor behavior.
 
+`frontend/src/lib/i18n.js` and `frontend/src/lib/zh.js`
+
+- Hold the interface language (English or Chinese) and the Chinese text. See
+  [Interface Language](#interface-language).
+
+`frontend/src/components/LanguageSwitch.js`
+
+- Renders the English / 中文 switch in the sidebar, including when collapsed.
+
 `frontend/src/styles/app.css`
 
 - Defines the visual system for sidebar navigation, editor panels, code editor, structured cards, file tree, and table workspace.
@@ -269,6 +281,30 @@ Current frontend diagnostics are local and lightweight:
 
 Backend compile diagnostics should later be exposed through an API endpoint so the editor can report real BSL and Policy Function loader errors before save or test runs.
 
+## Interface Language
+
+The app supports English and Chinese. The saved choice wins (browser storage
+key `gible.language`); otherwise a Chinese browser starts in Chinese and every
+other browser in English. Switching re-renders in place, so hands, auctions and
+unsaved edits are kept.
+
+English source text is the lookup key, and `zh.js` holds the Chinese:
+
+- Wrap interface text in `t("Source text")`. Use placeholders for values:
+  `t("{count} cards", { count })`.
+- Call `t` while rendering, not in a module-level constant, or the text will not
+  change with the language.
+- Validation messages, status lines and backend messages arrive as finished
+  English sentences. Store them in English, show them through
+  `translateMessage(text)`, and add their pattern to the message catalogue in
+  `zh.js`. A message without an entry stays in English.
+- BSL source, IDs, file names, calls and profile content are never translated.
+
+`frontend/tests/i18n.test.js` fails when a literal `t(...)` text has no Chinese
+entry or its placeholders differ. The offline report pages are self-contained,
+so each template in `backend/engine/templates/` carries its own Chinese text in
+a `ZH` map; `backend/tests/test_report_languages.py` checks those.
+
 ## UX Rules
 
 Frontend work should follow these rules:
@@ -310,6 +346,11 @@ stale-response rejection, and layout at 1440px and 1024px. Set
 `PARTNER_BROWSER` name remains accepted. Otherwise it uses
 Playwright's Chromium. `PLAYWRIGHT_MODULE` can point to an existing Playwright
 package directory, and `TABLE_SCREENSHOT_DIR` enables screenshots.
+
+With the frontend server running, `node frontend/tests/languages.browser.cjs`
+switches between English and Chinese, looks for untranslated text in each
+workspace, and checks that the choice survives a reload. It needs no backend.
+`LANGUAGE_SCREENSHOT_DIR` enables screenshots.
 
 Frontend syntax checks:
 

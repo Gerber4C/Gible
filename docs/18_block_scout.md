@@ -75,6 +75,10 @@ diagnostics. The viewer only displays saved cases: if the report's
 `--max-cases` limit omitted a hand for a counted block point, rerun the scan
 with a larger limit.
 
+Report pages have their own English / 中文 switch. Engine diagnostics inside a
+report stay in English. Regenerate an older HTML page from its JSON report to
+add the switch.
+
 ## Balanced 1NT coverage and DDS audit
 
 The coverage scanner fixes **North as the 1NT opener** and samples South at

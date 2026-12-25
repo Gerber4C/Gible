@@ -42,7 +42,7 @@ class SuspiciousResampleViewerTests(unittest.TestCase):
         self.assertIn('Wrong game', html)
         self.assertIn('alternative_game_rates', html)
         self.assertIn('const wrongGame=flag==="wrong_game";', html)
-        self.assertIn('"RATIO "+Number(v).toFixed(2)', html)
+        self.assertIn('t("RATIO {ratio}",{ratio:Number(v).toFixed(2)})', html)
         self.assertIn('const track=(v,kind)=>wrongGame?"":', html)
         self.assertIn('track(old,"")', html)
         self.assertIn('track(now,"fresh")', html)

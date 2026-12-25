@@ -13,12 +13,15 @@ import { FileTree } from "./components/FileTree.js";
 import { StructuredEditor } from "./components/StructuredEditor.js";
 import { BridgePanel } from "./components/BridgeTools.js";
 import { IVScanner } from "./components/IVScanner.js";
+import { LanguageSwitch } from "./components/LanguageSwitch.js";
 import { fileKindLabel, displayFileName } from "./lib/files.js";
 import { lintText } from "./lib/bsl.js";
 import { parseHand, seatName } from "./lib/bridge.js";
 import { clearOpponents, compactHand, completeOpponents, initialDeal, randomDeal, validateDeal } from "./lib/deal.js";
+import { getLanguage, setLanguage, t, translateMessage } from "./lib/i18n.js";
 
 export default function App() {
+  const [language, setActiveLanguage] = React.useState(getLanguage);
   const [profiles, setProfiles] = React.useState([]);
   const [profileId, setProfileId] = React.useState("daqiush_2over1");
   const [files, setFiles] = React.useState([]);
@@ -52,6 +55,16 @@ export default function App() {
   const simulationRequestId = React.useRef(0);
   const auctionRequested = React.useRef(false);
   const replayCount = React.useRef(0);
+
+  React.useEffect(() => {
+    document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
+  }, [language]);
+
+  // Every view translates while rendering, so re-rendering from here updates them all.
+  function changeLanguage(next) {
+    setLanguage(next);
+    setActiveLanguage(next);
+  }
 
   const dirty = fileContent !== originalContent;
   const diagnostics = React.useMemo(() => lintText(fileContent, selectedFile), [fileContent, selectedFile]);
@@ -251,7 +264,7 @@ export default function App() {
   }
 
   async function selectFile(path) {
-    if (dirty && !window.confirm("Discard unsaved changes before opening another file?")) return;
+    if (dirty && !window.confirm(t("Discard unsaved changes before opening another file?"))) return;
     setSelectedFile(path);
   }
 
@@ -268,18 +281,18 @@ export default function App() {
 
   function discardChanges() {
     if (!dirty) return;
-    if (!window.confirm("Discard unsaved changes in this file?")) return;
+    if (!window.confirm(t("Discard unsaved changes in this file?"))) return;
     setFileContent(originalContent);
     setStatus(`Discarded changes in ${selectedFile}`);
   }
 
   async function reloadFile() {
-    if (dirty && !window.confirm("Reload from disk and discard unsaved changes?")) return;
+    if (dirty && !window.confirm(t("Reload from disk and discard unsaved changes?"))) return;
     await loadFile(selectedFile);
   }
 
   async function createFile(path, content) {
-    if (dirty && !window.confirm("Discard unsaved changes before creating a new file?")) return;
+    if (dirty && !window.confirm(t("Discard unsaved changes before creating a new file?"))) return;
     try {
       await writeProfileFile(profileId, path, content);
       await refreshFiles();
@@ -291,8 +304,8 @@ export default function App() {
   }
 
   async function deleteFile(path) {
-    if (path === selectedFile && dirty && !window.confirm("This file has unsaved changes. Delete it anyway?")) return;
-    if (!window.confirm(`Delete ${path}?`)) return;
+    if (path === selectedFile && dirty && !window.confirm(t("This file has unsaved changes. Delete it anyway?"))) return;
+    if (!window.confirm(t("Delete {path}?", { path }))) return;
     try {
       await deleteProfileFile(profileId, path);
       if (path === selectedFile) {
@@ -379,35 +392,36 @@ export default function App() {
           e("div", { className: "brand-mark" }, "G"),
           !sidebarCollapsed && e("div", null,
             e("h1", null, "Gible"),
-            e("p", null, "Partnership Profile workspace"),
+            e("p", null, t("Partnership Profile workspace")),
           ),
         ),
         e("button", {
           className: "sidebar-toggle",
-          title: sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar",
+          title: sidebarCollapsed ? t("Expand sidebar") : t("Collapse sidebar"),
           onClick: () => setSidebarCollapsed(!sidebarCollapsed),
         }, sidebarCollapsed ? ">" : "<"),
       ),
+      e(LanguageSwitch, { language, compact: sidebarCollapsed, onChange: changeLanguage }),
       sidebarCollapsed
         ? e("div", { className: "sidebar-rail" },
             e("button", {
               className: workspaceView === "table" ? "rail-tab active" : "rail-tab",
-              title: "Table",
+              title: t("Table"),
               onClick: () => setWorkspaceView("table"),
             }, "T"),
             e("button", {
               className: workspaceView === "scanner" ? "rail-tab active" : "rail-tab",
-              title: "IV Scanner",
+              title: t("IV Scanner"),
               onClick: () => setWorkspaceView("scanner"),
             }, "IV"),
             e("button", {
               className: workspaceView === "editor" ? "rail-tab active" : "rail-tab",
-              title: "System Editor",
+              title: t("System Editor"),
               onClick: () => setWorkspaceView("editor"),
             }, "E"),
           )
         : e(React.Fragment, null,
-            e("label", { className: "field-label" }, "Profile"),
+            e("label", { className: "field-label" }, t("Profile")),
             e("select", { value: profileId, onChange: (event) => { invalidateTrainingSearch(); setProfileId(event.target.value); } },
               profiles.map((profile) => e("option", { key: profile.id, value: profile.id }, profile.name || profile.id)),
             ),
@@ -415,15 +429,15 @@ export default function App() {
               e("button", {
                 className: workspaceView === "table" ? "nav-tab active" : "nav-tab",
                 onClick: () => setWorkspaceView("table"),
-              }, "Table"),
+              }, t("Table")),
               e("button", {
                 className: workspaceView === "scanner" ? "nav-tab active" : "nav-tab",
                 onClick: () => setWorkspaceView("scanner"),
-              }, "IV Scanner"),
+              }, t("IV Scanner")),
               e("button", {
                 className: workspaceView === "editor" ? "nav-tab active" : "nav-tab",
                 onClick: () => setWorkspaceView("editor"),
-              }, "System Editor"),
+              }, t("System Editor")),
             ),
             workspaceView === "editor" && e(FileTree, {
               files,
@@ -440,24 +454,24 @@ export default function App() {
       workspaceView === "editor" && e("section", { className: "editor-panel" },
         e("div", { className: "panel-header" },
           e("div", null,
-            e("h2", null, displayFileName(selectedFile) || "No file selected"),
-            e("p", null, selectedFile ? fileKindLabel(selectedFile) : "Choose a profile file"),
+            e("h2", null, displayFileName(selectedFile) || t("No file selected")),
+            e("p", null, selectedFile ? t(fileKindLabel(selectedFile)) : t("Choose a profile file")),
           ),
           e("div", { className: "header-actions" },
-            dirty && e("span", { className: "dirty-pill" }, "Unsaved"),
-            e("div", { className: "mode-tabs", role: "tablist", "aria-label": "Editor mode" },
+            dirty && e("span", { className: "dirty-pill" }, t("Unsaved")),
+            e("div", { className: "mode-tabs", role: "tablist", "aria-label": t("Editor mode") },
               e("button", {
                 className: viewMode === "guide" ? "mode active" : "mode",
                 onClick: () => setViewMode("guide"),
-              }, "Guide"),
+              }, t("Guide")),
               e("button", {
                 className: viewMode === "code" ? "mode active" : "mode",
                 onClick: () => setViewMode("code"),
-              }, "Code"),
+              }, t("Code")),
             ),
-            e("button", { className: "ghost", disabled: !selectedFile, onClick: reloadFile }, "Reload"),
-            e("button", { className: "ghost", disabled: !dirty, onClick: discardChanges }, "Discard"),
-            e("button", { className: "primary", disabled: !dirty || !selectedFile, onClick: saveFile }, "Save"),
+            e("button", { className: "ghost", disabled: !selectedFile, onClick: reloadFile }, t("Reload")),
+            e("button", { className: "ghost", disabled: !dirty, onClick: discardChanges }, t("Discard")),
+            e("button", { className: "primary", disabled: !dirty || !selectedFile, onClick: saveFile }, t("Save")),
           ),
         ),
         selectedFile && (viewMode === "guide"
@@ -507,6 +521,6 @@ export default function App() {
         onShowAll: showEntireAuction,
       }),
     ),
-    e("footer", { className: "statusbar" }, status || "Ready"),
+    e("footer", { className: "statusbar" }, translateMessage(status || "Ready")),
   );
 }
