@@ -279,6 +279,11 @@ class SouthAfricanTexas(Gadget):
             placed.when = '1NP' + ask + 'P' + weak + 'P'
             placed.bid = strong
             placed.applies = lambda ctx: False  # Selected by the initiator's saved purpose.
+            # The saved plan can also place game with mild slam interest, so
+            # this repeats the transfer's promise and adds no upper limit.
+            placed.meaning.public_evidence = {
+                'evaluator': 'texas_' + suit + '_public', 'equals': True,
+                'bounds': {'min_lengths': {suit: 6}}}
             placed.meaning.action = 'game_only_texas_placement'
             placed.meaning.historical_only = True
             placed.meaning.nature = ['natural']
