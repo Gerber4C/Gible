@@ -1332,7 +1332,7 @@ class JacobyMajorTransfers(Gadget):
                 rebid.meaning.acts = ['signoff'] if bid == 'P' else ['invite'] if 'invite' in action else ['descriptive']
                 rebid.meaning.target_suit = 'N' if bid in ('2NT', '3NT') else trump
                 if action == 'six_card_invite':
-                    rebid.meaning.invite_acceptance = {'mode': 'major_quality'}
+                    rebid.meaning.invite_acceptance = {'mode': 'one_notrump_quality'}
                     rebid.meaning.shape_invitation = {
                         'minimum': 6,
                         'min_lengths': {trump: 5}}
@@ -1502,7 +1502,7 @@ class JacobyMajorTransfers(Gadget):
                 follow.bid = bid
                 follow.applies = lambda ctx, a=action: (
                     ctx.hand is not None
-                    and accepts_major_invitation(ctx.hand) == (a == 'accept'))
+                    and accepts_one_notrump_invitation(ctx.hand) == (a == 'accept'))
                 follow.meaning.public_evidence = {
                     'evaluator': 'authored_rule',
                     'bounds': ({'max_hcp': 16} if action == 'reject'

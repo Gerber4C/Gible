@@ -284,8 +284,8 @@ rule stays the only source. When several rules could have made the same call,
 the hand must satisfy at least one, and only bounds shared by all of them are
 kept. If one of those rules has no declaration, a bid is refused and a Pass adds
 no limit. When the axiom layer, rather than `applies`, decides between two calls,
-`applies` must repeat that test: opener's answers to a major-suit invitation
-use the shared `accepts_major_invitation` in both places.
+`applies` must repeat that test: opener's answers to a game invitation
+use the shared `accepts_one_notrump_invitation` in both places.
 
 The declaration covers the common uncontested Daqiush 1NT auctions: signoffs
 and direct 3NT, Stayman, Jacoby transfers, minor transfers, the 3C five-card-major

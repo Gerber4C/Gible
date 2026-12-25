@@ -69,7 +69,9 @@ class DaqiushMinorInvitationTests(unittest.TestCase):
         self.assertEqual(self.bid('1NP2CP', 'SAQ7HKJ8DA762CQ54'), '2D')
         self.assertEqual(self.bid('1NP2CP2DP', responder), '2N')
         self.assertEqual(self.bid('1NP2CP2DP2NP', 'SAQ7HKJ8DA762CJ54'), 'P')
-        self.assertEqual(self.bid('1NP2CP2DP2NP', 'SAQ7HKJ8DA762CQ54'), '3N')
+        # A flat 16 with K-R 14.7 declines; one with K-R 17.05 accepts.
+        self.assertEqual(self.bid('1NP2CP2DP2NP', 'SAQ7HKJ8DA762CQ54'), 'P')
+        self.assertEqual(self.bid('1NP2CP2DP2NP', 'SAT7HKT8DAQT9CK54'), '3N')
         self.assertEqual(self.bid('1NP2CP2DP2NP3NP', responder), 'P')
 
     def test_very_poor_eight_stops_and_very_good_nine_bids_game(self):

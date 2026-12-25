@@ -159,9 +159,12 @@ class DaqiushStaymanTests(unittest.TestCase):
 
     def test_natural_two_notrump_invite_accept_shows_five_card_major(self):
         # After 1NT-2C-2H-2NT, a maximum with five hearts accepts via 3H,
-        # showing the fifth heart; four hearts accepts with 3NT.
-        self.assertEqual(self.bid('1NP2CP2HP2NTP', 'SAKQH98765DAKC432'), '3H')
-        self.assertEqual(self.bid('1NP2CP2HP2NTP', 'SAKQHQJ98DA32C432'), '3N')
+        # showing the fifth heart; four hearts accepts with 3NT. A 16 with
+        # K-R below 16 declines (owner, 2026-12-25).
+        self.assertEqual(self.bid('1NP2CP2HP2NTP', 'SA87HAQT98DKT3CK4'), '3H')
+        self.assertEqual(self.bid('1NP2CP2HP2NTP', 'SAT7HAQT9DKT92CK4'), '3N')
+        self.assertEqual(self.bid('1NP2CP2HP2NTP', 'SAKQH98765DAKC432'), 'P')
+        self.assertEqual(self.bid('1NP2CP2HP2NTP', 'SAKQHQJ98DA32C432'), 'P')
         self.assertEqual(self.bid('1NP2CP2HP2NTP', 'SAKQH98765DAQC432'), 'P')
         # Spades are symmetric after 1NT-2C-2S-2NT.
         self.assertEqual(self.bid('1NP2CP2SP2NTP', 'SAKQJ9H432DKQJC54'), '3S')
