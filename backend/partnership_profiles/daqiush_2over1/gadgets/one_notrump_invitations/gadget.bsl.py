@@ -19,6 +19,12 @@ def strong_nine(ctx):
             and ctx.hand_quality['kr_delta'] >= INVITATION_QUALITY['strong_nine_delta'])
 
 
+def answers_invitation(ctx, action):
+    """Opener accepts or rejects a game invitation."""
+    return (ctx.hand is not None
+            and accepts_one_notrump_invitation(ctx.hand) == (action == 'accept'))
+
+
 def featureless(ctx):
     return (ctx.hand is not None and max(ctx.hand.length(s) for s in 'HS') <= 3)
 
@@ -745,15 +751,16 @@ class OneNotrumpInvitations(Gadget):
                                                          or (a == '2D' and spade_invite(ctx)))
             invitation.meaning.public_evidence = {'evaluator': 'authored_rule'}
             invitation.meaning.action = 'natural_invitation'
+            invitation.meaning.invite_acceptance = {'mode': 'one_notrump_quality'}
             invitation.meaning.nature = ['natural']
             invitation.meaning.acts = ['invite']
             invitation.meaning.target_suit = 'N'
             invitation.description = 'Natural 3NT invitation with no relevant minor feature.'
 
             for bid, applies, act in (
-                ('P', lambda ctx: ctx.hand is not None and ctx.hand.hcp <= 15, 'reject'),
+                ('P', lambda ctx: answers_invitation(ctx, 'reject'), 'reject'),
                 ('3NT', lambda ctx, a=answer: (
-                    ctx.hand is not None and ctx.hand.hcp >= 16
+                    answers_invitation(ctx, 'accept')
                     and not (a == '2H' and ctx.hand.length('H') >= 5)
                     and not (a == '2S' and ctx.hand.length('S') >= 5)),
                  'accept'),
@@ -779,8 +786,7 @@ class OneNotrumpInvitations(Gadget):
                 five_card.when = prefix + '2NTP'
                 five_card.bid = '3' + major
                 five_card.applies = (
-                    lambda ctx, m=major: (ctx.hand is not None
-                                          and ctx.hand.hcp >= 16
+                    lambda ctx, m=major: (answers_invitation(ctx, 'accept')
                                           and ctx.hand.length(m) >= 5))
                 five_card.meaning.public_evidence = {'evaluator': 'authored_rule'}
                 five_card.meaning.action = 'natural_invitation_accept_five_card_major'
@@ -1454,6 +1460,7 @@ class OneNotrumpInvitations(Gadget):
             'evaluator': 'authored_rule',
             'bounds': {'min_lengths': {'S': 4}}}
         spade.meaning.action = 'spade_invitation'
+        spade.meaning.invite_acceptance = {'mode': 'one_notrump_quality'}
         spade.meaning.nature = ['natural']
         spade.meaning.acts = ['invite']
         spade.meaning.target_suit = 'S'
@@ -1470,6 +1477,7 @@ class OneNotrumpInvitations(Gadget):
             'evaluator': 'authored_rule',
             'bounds': {'min_lengths': {'H': 4}}}
         heart.meaning.action = 'heart_invitation'
+        heart.meaning.invite_acceptance = {'mode': 'one_notrump_quality'}
         heart.meaning.nature = ['natural']
         heart.meaning.acts = ['invite']
         heart.meaning.target_suit = 'H'
@@ -1480,11 +1488,12 @@ class OneNotrumpInvitations(Gadget):
             placement = self.call('heart_invite_' + action)
             placement.when = '1NP2CP2HP3HP'
             placement.bid = bid
-            placement.applies = lambda ctx: ctx.hand is not None
+            placement.applies = lambda ctx, a=action: (
+                answers_invitation(ctx, a))
             placement.meaning.public_evidence = {
                 'evaluator': 'authored_rule',
-                'bounds': ({'max_hcp': 15} if action == 'reject'
-                           else {'min_hcp': 16})}
+                'bounds': ({'max_hcp': 16} if action == 'reject'
+                           else {'min_hcp': 15})}
             placement.meaning.action = 'heart_invitation_' + action
             placement.meaning.nature = ['natural']
             placement.meaning.acts = [action] if bid == 'P' else [action, 'final_placement']
@@ -1504,6 +1513,7 @@ class OneNotrumpInvitations(Gadget):
             'evaluator': 'authored_rule',
             'bounds': {'min_lengths': {'S': 4}}}
         spade_raise.meaning.action = 'spade_fit_invitation'
+        spade_raise.meaning.invite_acceptance = {'mode': 'one_notrump_quality'}
         spade_raise.meaning.nature = ['natural']
         spade_raise.meaning.acts = ['invite']
         spade_raise.meaning.target_suit = 'S'
@@ -1514,11 +1524,12 @@ class OneNotrumpInvitations(Gadget):
             placement = self.call('spade_fit_invite_' + action)
             placement.when = '1NP2CP2SP3SP'
             placement.bid = bid
-            placement.applies = lambda ctx: ctx.hand is not None
+            placement.applies = lambda ctx, a=action: (
+                answers_invitation(ctx, a))
             placement.meaning.public_evidence = {
                 'evaluator': 'authored_rule',
-                'bounds': ({'max_hcp': 15} if action == 'reject'
-                           else {'min_hcp': 16})}
+                'bounds': ({'max_hcp': 16} if action == 'reject'
+                           else {'min_hcp': 15})}
             placement.meaning.action = 'spade_fit_invitation_' + action
             placement.meaning.nature = ['natural']
             placement.meaning.acts = [action] if bid == 'P' else [action, 'final_placement']
@@ -1540,6 +1551,7 @@ class OneNotrumpInvitations(Gadget):
                 'bounds': {'min_lengths': {
                     major: 5, 'H' if major == 'S' else 'S': 4}}}
             show.meaning.action = 'five_major_invitation'
+            show.meaning.invite_acceptance = {'mode': 'one_notrump_quality'}
             show.meaning.nature = ['natural']
             show.meaning.acts = ['invite']
             show.meaning.target_suit = major
@@ -1556,12 +1568,13 @@ class OneNotrumpInvitations(Gadget):
                 placement = self.call('stayman_five_' + major.lower() + '_' + action + '_' + bid.lower())
                 placement.when = prefix
                 placement.bid = bid
-                placement.applies = (lambda ctx, s=major, f=fits: ctx.hand is not None
+                placement.applies = (lambda ctx, s=major, f=fits, a=action:
+                                     answers_invitation(ctx, a)
                                      and (f is None or (ctx.hand.length(s) >= 3) == f))
                 placement.meaning.public_evidence = {
                     'evaluator': 'authored_rule',
-                    'bounds': ({'max_hcp': 15} if action == 'reject'
-                           else {'min_hcp': 16})}
+                    'bounds': ({'max_hcp': 16} if action == 'reject'
+                           else {'min_hcp': 15})}
                 placement.meaning.action = 'five_major_invitation_' + action
                 placement.meaning.nature = ['natural']
                 placement.meaning.acts = ([action, 'final_placement']
@@ -1610,10 +1623,14 @@ class OneNotrumpInvitations(Gadget):
                 long_rebid.description = 'After notrump acceptance, return to the known six-card major.'
 
         for bid, applies, action in (
-            ('P', lambda ctx: ctx.hand is not None and ctx.hand.length('S') >= 3, 'reject'),
-            ('2NT', lambda ctx: ctx.hand is not None and ctx.hand.length('S') < 3, 'reject'),
-            ('4S', lambda ctx: ctx.hand is not None and ctx.hand.length('S') >= 4, 'accept'),
-            ('3NT', lambda ctx: ctx.hand is not None and ctx.hand.length('S') < 4, 'accept'),
+            ('P', lambda ctx: answers_invitation(ctx, 'reject')
+             and ctx.hand.length('S') >= 3, 'reject'),
+            ('2NT', lambda ctx: answers_invitation(ctx, 'reject')
+             and ctx.hand.length('S') < 3, 'reject'),
+            ('4S', lambda ctx: answers_invitation(ctx, 'accept')
+             and ctx.hand.length('S') >= 4, 'accept'),
+            ('3NT', lambda ctx: answers_invitation(ctx, 'accept')
+             and ctx.hand.length('S') < 4, 'accept'),
         ):
             placement = self.call('spade_invite_' + action + '_' + bid.lower())
             placement.when = '1NP2CP2HP2SP'
@@ -1621,8 +1638,8 @@ class OneNotrumpInvitations(Gadget):
             placement.applies = applies
             placement.meaning.public_evidence = {
                 'evaluator': 'authored_rule',
-                'bounds': ({'max_hcp': 15} if action == 'reject'
-                           else {'min_hcp': 16})}
+                'bounds': ({'max_hcp': 16} if action == 'reject'
+                           else {'min_hcp': 15})}
             placement.meaning.action = 'spade_invitation_' + action
             placement.meaning.nature = ['natural']
             placement.meaning.acts = [action] if bid == 'P' else [action, 'final_placement']

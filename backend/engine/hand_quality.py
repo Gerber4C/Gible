@@ -43,6 +43,18 @@ def minor_slam_interest(hand: Hand) -> bool:
     return assess_quality(hand)['kr_points'] >= MINOR_SLAM_KR
 
 
+# A strong-notrump opener's answer to a game invitation: the pure K-R
+# value each marginal HCP count needs. More HCP accept, fewer decline.
+ONE_NOTRUMP_INVITATION_MIN_KR = {15: 17.0, 16: 16.0}
+
+
+def accepts_one_notrump_invitation(hand) -> bool:
+    minimum = ONE_NOTRUMP_INVITATION_MIN_KR.get(hand.hcp)
+    if minimum is None:
+        return hand.hcp > max(ONE_NOTRUMP_INVITATION_MIN_KR)
+    return assess_quality(hand)['kr_points'] >= minimum
+
+
 def inquiry_stopper(hand: Hand, suit: str) -> bool:
     """Return the established five-card-major-inquiry stopper predicate."""
     holding = hand.holding(suit)

@@ -5,8 +5,10 @@ from pathlib import Path
 from engine.auction import Auction
 from engine.cards import Hand
 from engine.deal_sampler import sample_deals
+from engine.hand_quality import assess_quality
 from engine.loader import load_profile
 from engine.public_evidence import derive_public_evidence
+from engine.selector import choose_bid
 from engine.simulator import simulate_auction
 
 
@@ -54,11 +56,36 @@ class AuthoredRuleEvidenceTests(unittest.TestCase):
         self.assertEqual(denial.constraints['n']['max_lengths'], {'H': 4, 'S': 4})
 
     def test_answer_to_major_invitation_shows_opener_strength(self):
-        for calls, bound in (('1NP2CP2HP2SP4S', ('min_hcp', 16)),
-                             ('1NP2CP2HP2SP2N', ('max_hcp', 15))):
+        for calls, bound in (('1NP2CP2HP2SP4S', ('min_hcp', 15)),
+                             ('1NP2CP2HP2SP2N', ('max_hcp', 16))):
             with self.subTest(calls=calls):
                 key, value = bound
                 self.assertEqual(self.evidence(calls).constraints['n'][key], value)
+
+    def test_major_invitation_answer_judges_fifteen_and_sixteen(self):
+        # The owner's lines: 15 HCP needs K-R 17, 16 HCP needs K-R 16.
+        openers = (('SKT83HAKQ3DK82CT7', 16.0, False),
+                   ('SAKT5HKJ94DA96CT7', 16.8, False),
+                   ('SAKT5HAT87D874CA9', 17.05, True),
+                   ('SAQ74HKQ74DK65CQ3', 14.95, False),
+                   ('SK542HKJ83DA5CKQ6', 15.35, False),
+                   ('SA432HK852DK5CAQ7', 16.2, True))
+        for prefix, reject, accept in (('1NP2CP2HP2SP', 'P', '4S'),
+                                       ('1NP2CP2HP3HP', 'P', '4H'),
+                                       ('1NP2HP2SP3SP', 'P', '4S'),
+                                       ('1NP2DP2HP3HP', 'P', '4H')):
+            shown = {call: self.evidence(prefix + call) for call in (reject, accept)}
+            for cards, points, accepts in openers:
+                with self.subTest(prefix=prefix, opener=cards):
+                    hand = Hand.parse(cards)
+                    self.assertAlmostEqual(assess_quality(hand)['kr_points'], points)
+                    expected = accept if accepts else reject
+                    self.assertEqual(choose_bid(self.profile, Auction.parse(prefix),
+                                                hand).call, expected)
+                    # Only the last promise: some of these openers would have
+                    # superaccepted a transfer instead of reaching this point.
+                    self.assertEqual({call for call, evidence in shown.items()
+                                      if evidence.promises[-1].accepts(hand)}, {expected})
 
     def test_texas_game_placement_adds_no_upper_strength_limit(self):
         # Responder's saved plan places game with this hand, which also has
