@@ -36,9 +36,8 @@ The platform can:
 
 ## Layer 2: Deal Workspace, Simulation, And Agreement Comparison
 
-The local workspace is partly implemented. The next engine milestone adds
-information-safe sampling and double-dummy evaluation at defined late-auction
-decision points. The current full-auction runner is not that statistical simulator.
+The local workspace can already sample unseen hands from supported public
+agreements and evaluate selected contracts with a double-dummy solver.
 
 Users should be able to:
 
@@ -52,8 +51,13 @@ Users should be able to:
 - Compare alternative call meanings together with their continuations on the same deals.
 - Inspect expected-score estimates, uncertainty, and missing-continuation diagnostics.
 
-Later research will calibrate double-dummy predictions against imperfect-information
-card play. That research is planned, not a current product capability.
+The next research goal is to [estimate double-dummy drift](20_double_dummy_drift.md).
+For instance, when double-dummy play yields exactly ten tricks in spades,
+how often does a player actually make 5♠ when aiming for eleven?
+An [offline prototype](23_public_call_meanings.md) can already check
+supplied deals against manually recorded public promises from all four
+seats. This research tool runs separately from the browser. Training and
+evaluation of the drift model remain future work.
 
 The current browser prototype starts this layer locally. It is not a distributed product: it reads and writes files in the local repository through a local backend server.
 

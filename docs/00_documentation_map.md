@@ -94,6 +94,27 @@ When Meow Li gives new design information, update the document that owns that to
   - Seeded batch discovery of blocked auctions, condition filters, and rare
     high-HCP test strata. Defines the stage-1 report handed to later review.
 
+- [Derived bidding semantics](19_derived_semantics.md)
+  - Profile-specific derivation, public evidence, replay and conflicts.
+
+- [Double-dummy drift and information sets](20_double_dummy_drift.md)
+  - Defines exact DDS groups, target-specific drift rates and legal views.
+  - Describes the proposed self-distillation experiment and how to evaluate it.
+
+- [Shared bidding semantics](21_shared_semantics.md)
+  - S1 language design, [current kernel limits](21_shared_semantics.md#known-limits)
+    and the [acceptance scenarios](21_shared_semantics.md#s1-acceptance-suite).
+
+- [Standard bidding definitions](22_standard_definitions.md)
+  - S2 `std::` catalog covering suit sets, holdings, shapes (including
+    semi-balanced), HCP, ControlPoints, K–R, ZarBasePoints, Klinger-style
+    ModernLTC, round controls (singleton K counts as honor control),
+    Pavlicek stopper ladder up to double stoppers and fit primitives.
+
+- [Public call meanings](23_public_call_meanings.md)
+  - S3 `PublicAuctionRecord` specification, offline JSON example, validation
+    boundaries and [regression coverage](06_testing.md#offline-semantics-kernel).
+
 - `docs/originals/`
   - Unchanged pre-translation copies of documents that contained Chinese text.
   - Kept for recovery and for checking the owner's exact wording; not maintained.

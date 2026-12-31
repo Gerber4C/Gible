@@ -1,6 +1,6 @@
 # Gible: Product Vision And Development Direction
 
-Date: 2026-10-22 (Asia/Shanghai)
+Original vision: 2026-10-22 (Asia/Shanghai)
 Platform version: 0.0.8 (unchanged)
 Owner: Meow Li
 
@@ -32,19 +32,25 @@ controlled by Gible robots. Playing out the cards after the auction is optional.
 
 ### 3. Simulation-based decisions in the later auction
 
-In the early stages of the project, decisions in the later part of the auction
-will be driven by simulation: generate multiple possible deals, use double-dummy
-analysis, and estimate which call has the highest expected value.
-
-At a later stage, algorithms will correct the differences between double-dummy
-results and results achieved in actual play.
+The owner wants a **double-dummy drift calibrator before the full bidding
+software is complete**. The immediate design topic is a shared way to supply
+the public meanings of all four players' calls directly. Later, executable
+profiles can supply those same meanings. The eventual bidding engine will
+compare alternatives over possible deals using calibrated estimates.
 
 #### Proposed research approach
 
-The initial idea is to use self-supervised learning on the server to learn
-representations from a large number of complete four-hand deals. Then train or
-obtain a capable card-play AI and have it play deals, without having it conduct
-the bidding.
+Learn representations of deals through self-supervision. Obtain single-dummy
+outcomes from players who play specified contracts without conducting the
+bidding. Test self-distillation from a full-information teacher into students
+that see only an observer's permitted view. Only partial information will be
+available at inference.
+
+**Owner's definition.** Within one information set, select 1,000 equally
+weighted deals on which South can take exactly ten tricks in spades under
+double-dummy play. If South makes 5♠ on 50 of those deals when actually
+playing 5♠, the +1 drift rate is 5%. The [research specification](20_double_dummy_drift.md)
+defines the other rates and distinguishes them from overall contract success.
 
 Specifically, if double-dummy analysis indicates a maximum makeable contract of
 level A in a particular suit or no-trump, run the card-play AI at levels A and
@@ -109,6 +115,51 @@ release. The [roadmap](08_roadmap_todo.md) defines the proposed first-release sc
 and observable acceptance criteria.
 
 ## Part II — Technical Assessment And Recommended Direction
+
+### Gible in the wider research plan
+
+The owner places Gible within a wider bridge research programme. The
+following mapping describes how the work can fit together. The
+[development stages](08_roadmap_todo.md#agreed-development-stages) still
+set the order of work in Gible.
+
+| Research area | Connection to Gible |
+| --- | --- |
+| A1. Conditional simulation and DDS | Use the constraints and legal views from S4 to generate compatible deals and run double-dummy analysis. |
+| A2. Deal, contract and outcome data | S5 records the observer view, full offline deal, specified target, DDS group and single-dummy trial outcome separately. |
+| A3. Conditional probability estimates | S4 specifies the admissible worlds. The plan describes card ownership and also mentions a 5 × 4 × 13 output. The target and axes need confirmation. |
+| B1. Formal agreements | S1–S3 give manual annotations and future profiles a shared language for the meaning of calls. |
+| B2–B3. Execution and comparison | S7 can use those definitions to execute approved agreements and compare partnerships on matched deals. |
+| C1–C2. Generation and self-improvement | A future search process can propose versioned agreements and evaluate them through B. Generated proposals require separate evaluation before adoption. |
+| D. Declarer play and defence | A single-dummy player can supply trials for A2. Give each player only its legal view at the moment of action. |
+
+The first connection to build runs from B1 to A. A public condition can
+restrict the set of compatible deals before a full bidding policy exists.
+S6 uses trials from D to estimate target-specific drift within the
+[exact DDS groups](20_double_dummy_drift.md#exact-dds-groups-and-trial-labels).
+
+#### Two possible A3 prediction targets
+
+**Card ownership.** The plan describes a probability for each card at each
+seat. This gives 4 seats × 4 suits × 13 ranks. For each card, the four
+probabilities `P(Owner(s,r) = p | I)` sum to one. Summing over ranks
+gives the expected suit length for a seat. Marginals alone lose joint
+constraints such as “exactly one five-card major”. Preserve the original
+[conditions](21_shared_semantics.md#incomplete-information) when generating deals.
+
+**DDS trick probabilities.** The owner suggests that the first two axes
+of 5 × 4 × 13 may mean five contract denominations (♣, ♦, ♥, ♠, NT) and
+four possible declarers. One proposal for the third axis is 13 thresholds
+`k = 1…13`. For a fixed denomination, declarer and view I, predict
+`G(k) = P(D ≥ k | I)` for the maximum DDS trick count D. Require
+`1 = G(0) ≥ G(1) ≥ … ≥ G(13) ≥ G(14) = 0`. These 13 entries encode
+all 14 exact outcomes from zero through thirteen tricks. For example,
+`G(10) − G(11)` gives the probability of exactly ten DDS tricks.
+
+This interpretation remains open. These probabilities could weight the
+[DDS groups](20_double_dummy_drift.md#4-use-and-validate-the-predictions)
+in S6. Each group's single-dummy drift still requires target-specific
+play outcomes.
 
 ### 6. Preserve local execution as an architectural option
 
@@ -177,9 +228,10 @@ private memory. Actual hidden hands belong only to the deal controller and
 offline evaluation harness. Training-table reveal controls must not alter what
 the decision engine knows.
 
-### 8. Build simulation before learning a correction
+### 8. Use simulation as the bidding baseline
 
-The initial deliverable should be a measurable local decision pipeline:
+The existing sampler and DDS adapter supply the double-dummy baseline. The
+following steps describe how later bidding decisions can use simulation.
 
 1. Recover public bidding evidence and distinguish hard constraints from
    uncertain tendencies. Version the profile and evidence used.
@@ -197,10 +249,9 @@ The initial deliverable should be a measurable local decision pipeline:
    same sampled deals. Record uncertainty, failures, seeds, and runtime budget.
 7. Let Policy select among Axiom-compliant candidates using these evaluations.
 
-[DDS](https://github.com/dds-bridge/dds) is a candidate solver dependency; its
-platform support, interface version, redistribution terms, and performance must
-be checked before integration. Solver output is a trick estimate under complete
-information, not a direct recommendation for the next call.
+The [DDS adapter](../backend/engine/dds_adapter.py) returns trick counts under
+complete information. The experiment must record the solver version. The
+bidding policy remains responsible for selecting a call.
 
 Initially, restrict this to explicit late-auction decision points, such as
 choosing between a signoff and a game continuation. An artificial call cannot be
@@ -230,6 +281,10 @@ simulation into permission to reinterpret authored calls.
 ### 9. Refine the proposed double-dummy correction experiment
 
 #### 9.1 Two learning tasks
+
+See [Double-Dummy Drift and Information Sets](20_double_dummy_drift.md)
+for the proposed full-information and masked branches, training targets,
+inference procedure and comparisons with a student trained without distillation.
 
 Learning a deal representation through, for example, masked-card reconstruction
 can be self-supervised: training targets come from the deal itself. Masked
@@ -315,9 +370,11 @@ project without evaluation.
 
 #### 9.4 Predict completion for each contract and target
 
-The agreed research target is:
-
-`P(contract made | sampled deal, contract, trick target, public context, player model)`.
+The student estimates drift rates conditional on the observer's information
+set and an exact **hypothetical** DDS group. For example, the +1 output at
+ten tricks estimates the probability of making a five-level contract given
+that group. The teacher can additionally condition on a complete layout.
+The actual layout and its DDS result remain unavailable to the student.
 
 For each trial, set the play objective to the tested contract's required tricks
 and record success/failure. Trials at A and A+1 remain separate, even with the same
@@ -341,10 +398,11 @@ ordinary cross-target rates to derive exact deviation counts. Boundary labels
 sharing the same level-one trial can share its result and have nested thresholds;
 that does not justify reusing the trial for different contract targets.
 
-At bidding time, the model may evaluate each *sampled* complete deal, then average
-over those samples. It must not take the actual unknown layout as input. The
-simulation controller owns the sampled worlds; the player-facing decision API
-still exposes only legal information.
+At bidding time, obtain group weights from DDS on legally sampled deals or
+from a validated estimate of the DDS distribution given the observer's view.
+Combine conditional completion probabilities for the same target across
+groups. Report missing coverage if the available drift rates do not span
+all groups with positive weight.
 
 Saving model weights and a versioned feature encoder is essential so new deals
 can be evaluated. Store selected deal embeddings, labels, and provenance for
@@ -394,7 +452,7 @@ how often that branch is reached.
 
 ## Part III — Current State And Next Milestone
 
-As inspected on 2026-10-22:
+The local prototype provides the following starting point for calibration.
 
 | Capability | Repository status |
 | --- | --- |
@@ -402,10 +460,12 @@ As inspected on 2026-10-22:
 | Axioms, public evidence, K-R quality, blocked diagnostics | Initial implementation present; profile coverage remains incomplete |
 | Four-suit editor, random deal, filling E/W, reveal controls | Present |
 | Auction runner | Supplied hands and one profile; absent seats pass |
-| Unknown-hand sampling from bidding evidence | Not implemented |
-| Double-dummy solver / expected-score decision evaluator | Not implemented |
+| Unknown-hand sampling from bidding evidence | Available for supported public promises |
+| Double-dummy solver / expected-score decision evaluator | Optional DDS adapter, contract analysis and selected bidding decisions |
+| Independent four-seat semantic input | Standalone JSON kernel for supplied deals, with [known limitations](23_public_call_meanings.md#current-implementation) |
+| Observer-specific inference from those records and learned drift calibration | Planned |
 | Multi-user mixed-profile rooms / card play | Not implemented |
-| Learned DDS correction / convention experiment UI | Not implemented |
+| Learned correction in bidding decisions | Not implemented |
 | Audited local-only privacy / cloud profile isolation | Not implemented |
 
 The runner no longer supplies `partner_hand` to individual bidders. Normal bidding
@@ -414,19 +474,18 @@ read the real partner hand fail explicitly. Public partner evidence remains
 available through state/knowledge. This fixes the identified path; it is not a
 general sandbox or a completed multi-user information-isolation architecture.
 
-**Next milestone:** an information-safe local late-auction simulation slice,
-using small purpose-built profiles and reproducible deals: permitted seat views,
-evidence-constrained sampling, a DDS adapter, score calculation, explicit candidate
-continuations, and a comparison report. Establish the seat/profile interfaces so
-mixed-profile rooms can follow without rewriting the engine. Do not begin a large
-training run before this baseline is measurable.
+**Next milestone.** Close the [kernel validation gaps](08_roadmap_todo.md#current-kernel-and-outstanding-checks),
+then construct compatible deals for specific observer views. Compare manual
+input with actual profile replay once the export adapter exists.
+The [research sequence](08_roadmap_todo.md#current-research-priorities) can
+proceed independently of a complete profile or online room.
 
 Meow 2/1-specific completion remains paused. Its fixtures remain useful evidence
 and must not be rewritten to hide failures. Deployment of `gible.hogetsu.uk`
 is now a required checkpoint after a usable practice loop and bounded simulation
-baseline, before the remaining long-term features. The first release is proposed
-as authenticated early access. Cloud deployment must not force all profile execution onto the
-server or imply that upload, isolation, or privacy guarantees already exist.
+baseline. The proposed first release provides authenticated early access.
+Keep local profile execution available and state which privacy guarantees
+the deployed service actually provides.
 
 Open product decisions are the strength of the local-only privacy commitment,
 the first scoring objective (raw duplicate score is recommended for the baseline),

@@ -6,7 +6,132 @@ Copyright: Copyright by Meow Li 2026. All Rights Reserved.
 
 This document holds future work and open design questions. User-facing guides should describe current behavior, not unfinished work.
 
-## Direction Update — 2026-10-22
+## Current research priorities
+
+Defer further work on the full profile editor. **Build shared bidding
+semantics first, then train the double-dummy drift calibrator.** Both
+partnerships can supply manually annotated calls without executable profiles.
+The [drift specification](20_double_dummy_drift.md) defines the population,
+trial labels and proposed training experiment.
+
+### Agreed development stages
+
+S1–S7 describe the order of work. The semantic layers below describe the
+responsibilities of the components. The acceptance examples are proposals.
+
+| Stage | Work | Evidence to move on |
+| --- | --- | --- |
+| S1. Expression language | A standalone expression checker and evaluator run on supplied complete deals. | Enforce typed comparisons, execute custom bodies or reject them explicitly, and verify binding and diagnostics. |
+| S2. Standard definitions | Versioned functions cover holdings, shape, strength, controls, stoppers and fit. | Check boundaries, argument domains, exact arithmetic, ties and parity with shared engine calculations. |
+| S3. Public call meanings | The offline JSON loader and compiler accept structured facts from manual records without a profile. | Reject malformed disclosures before compilation. Exercise cross-call variables, provenance and comparisons against real replay where supported. |
+| S4. Information-set inference | Combine visible evidence, detect conflicts and generate compatible deals. | Every sample satisfies the full conditions. Changing hidden cards alone cannot change the observer input. |
+| S5. Training data | Generate legal observer views and exact DDS groups. Evaluate a single-dummy engine such as BEN for separate A and A+1 trials. | Verify 50/1,000 on a fixed fixture. Exclude adjacent DDS groups, track coverage and verify the information shown to each player. |
+| S6. Drift calibration | Test masked-card pretraining. Train the full-information teacher and partial-information student. Extend to ±2 and ±3 using the specified boundary rules. | Compare with raw DDS, simple calibration and a student without distillation on held-out deals and views. Report uncertainty, calibration and runtime. |
+| S7. Profile editor and applications | Connect the validated model to authoring, bidding, simulation and comparison. | Demonstrate stable predictions under changes to hidden hands, explicit handling of uncovered targets and a measured benefit before using predictions in decisions. |
+
+### Agreed evaluation outcomes
+
+For a well-defined Boolean condition, consider all complete worlds compatible
+with the observer's evidence at the specified time. Classify the full condition
+in those same worlds, preserving relationships between its parts.
+
+| Outcome | A compatible world satisfies the condition | A compatible world violates the condition |
+| --- | --- | --- |
+| `True` | Yes | No |
+| `False` | No | Yes |
+| `Unknown` | Yes | Yes |
+| `Conflict` | No | No |
+
+For example, two individual alternatives can each be unknown while their
+disjunction is guaranteed. A failed search cannot establish impossibility.
+Report invalid expressions, missing definitions and inconclusive computations
+separately from the logical outcomes.
+
+### Agreed semantic layers
+
+The owner approved the following division of responsibilities (Option C).
+These are design roles. See [S1.1 types and operations](21_shared_semantics.md)
+for the agreed starting vocabulary.
+
+| Layer | Responsibility |
+| --- | --- |
+| 1. Card ownership | `Has(seat, suit, rank)` in the original deal. |
+| 2. Basic operations | Holdings, counts, lengths, `Shape` and `UnorderedShape` for one seat, and `Distribution` for one suit across four seats. |
+| 3. Standard definitions | Reusable measures and predicates such as HCP, K–R and [`HasTop3(s)`](14_bidding_terminology.md#confirmed-vocabulary). |
+| 4. Custom definitions | Named, scoped combinations and thresholds. A profile can select its own suit-quality test while retaining an explicit reference to the standard one. |
+| 5. Public call meanings | Who showed what and when, including linked alternatives, exclusions, questions and partnership commitments. |
+| 6. Information sets and inference | Combine public disclosures with the observer's visible cards. Determine compatible deals and apply any explicitly chosen weighting model separately. |
+| 7. Applications | Drift calibration first, then use in bidding and play. |
+
+Keep public call meanings separate from selection policies. When
+a disclosed deterministic rule excludes a class of hands, the meaning may
+state that exclusion within the rule's scope. Model preferences and mixed
+strategies separately.
+
+### Current kernel and outstanding checks
+
+The [standalone kernel](../backend/semantics/__init__.py) implements parts
+of the [S1 language](21_shared_semantics.md#what-runs-today), the
+[S2 standard catalog](22_standard_definitions.md) and the
+[S3 JSON record](23_public_call_meanings.md#current-implementation).
+See [verification and coverage](06_testing.md#offline-semantics-kernel).
+The design documents specify more than the passing tests currently cover.
+
+Prioritize these checks before using the kernel to produce training data.
+
+1. **Prevent dropped evidence.** Require deliberate disclosures and Boolean
+   fact trees. Reject strings and malformed priority conditions, invalid
+   variable domains, unknown modes and private fields before compilation.
+   A validation success must not silently weaken a condition or lead to
+   a missing-field exception.
+2. **Protect expression meaning.** Validate literal domains, operand types,
+   rank ordering and Boolean roots. Require explicit imports for short
+   references, check the fully resolved dependency graph and evaluate
+   custom definition bodies or issue a diagnostic. Verify named and literal
+   suit sets work consistently.
+3. **Verify the complete prefix.** Exercise alternative-local variables
+   across events, frame closure, uniqueness and actor binding. Preserve
+   earlier promises and missing-event metadata. Compare real replay output
+   and manual input when an adapter is available. Two labels on the same
+   hand-written data do not exercise that adapter.
+4. **S4.** Build observer-specific views at a given prefix, combine visible
+   cards with the public constraints and distinguish exact inference from
+   sampled evidence. Check the observer cases below, including an impossible
+   view. Leave YAML and the profile editor for later.
+
+The [wider research plan](12_product_vision.md#gible-in-the-wider-research-plan)
+places this work at the interface between B1 and A. Its work areas and
+the S1–S7 delivery stages serve different purposes.
+
+### Proposed first acceptance example
+
+Use a synthetic disclosure without assigning it to a real bid. North shows
+at least one major of five or more cards containing an A, K or Q in that
+same suit. With North as the subject, the condition is
+`EXISTS m IN Majors (Len(m) >= 5 AND HasTop3(m))`.
+
+- A five-card spade suit headed by the nine and three hearts headed by
+  the ace fail together. Neither suit satisfies both tests.
+- A hand with qualifying suits in both majors satisfies the disclosure.
+  Count the deal once even though two suits qualify.
+- South holding ♠AKQ can infer that North qualifies in hearts. The public
+  record still says “at least one major”. Another observer must derive
+  conclusions from that observer's own evidence.
+- If South holds all six top-three cards in the majors, the disclosure
+  conflicts with that view. Distinguish a proven conflict from a sampling
+  timeout or an unknown meaning.
+
+The [S1 origin rules](21_shared_semantics.md#call-origins) distinguish
+`Deliberate`, `NoMeaning` and `UnknownMeaning`. Keep alternatives public
+and preserve the scope of seat, partnership and auction facts.
+
+The [current meaning and state model](04_bsl_and_runtime_objects.md#meaning)
+allows profile-specific fields. [Derived bidding semantics](19_derived_semantics.md)
+works within a profile. The new work concerns the public information available
+after a call. It can proceed without defining the next call or changing
+selection rules. Keep the existing analysis endpoint's input restrictions.
+
+## Product direction and release scope
 
 The owner's [Product Vision](12_product_vision.md) now governs priorities. The
 main product is customizable agreements, mixed-profile human/robot practice,
@@ -23,11 +148,9 @@ local execution as an architectural option now; do not equate local file storage
 encrypted cloud backup, or the existing browser prototype with a verified privacy
 guarantee. The detailed tradeoffs and learning proposal are in the vision document.
 
-## Prioritized Delivery Sequence
-
-These are proposed milestones, not implemented features. Each substantial stage
-needs its own bounded implementation design; the vision is not a mandate to build
-all stages at once.
+The P0–P5 identifiers below track product work. The sequence above governs
+current research. Offline calibration can start before website deployment,
+and the first usable website can ship before calibration is complete.
 
 ## First Website Release — Required Checkpoint
 
@@ -86,8 +209,9 @@ hidden-hand regression tests, the supported profile fixtures, the browser flow,
 and an update/rollback rehearsal. These checks gate launch, not every legacy Meow
 fixture or the entire long-term roadmap.
 
-After this gate, deploy before proceeding to P2/P3/P4/P5. A smaller infrastructure
-preview may be deployed earlier, but it does not count as the usable first release.
+After this gate, deploy before broadening the website to P2/P3, interactive
+play or P5. A smaller infrastructure preview may be deployed earlier. Offline
+research has no dependency on that preview.
 
 ### Specified-opening and opening/response training deals
 
@@ -163,7 +287,7 @@ sampled possibilities, but cannot inspect the actual hidden hands or another
 seat's private memory. The same interface can represent two different partnership
 profiles without requiring their private source to be public.
 
-### P1 — First local simulation baseline (next vertical slice)
+### P1 — Local simulation baseline
 
 2026-10-23: The first analysis-only route experiment is available at the
 first response to 1NT. It reuses paired sampled deals, follows authored
@@ -218,26 +342,13 @@ profiles and no cross-seat/private-trace disclosure in normal participant views.
 
 ### P4 — Card play and empirical DDS correction
 
-- Assess a card-play engine and generate synthetic/public-data trials under legal
-  information, recording both declarer and defender models and auction context.
-- Pilot A/A+1 trials with legal-level edge cases and contract-specific success/failure
-  labels. Set each trial's play target to its tested contract; never reuse results
-  from a different target as that trial's label. Extend upward 1/2/3 to completion
-  at A+1/A+2/A+3 and downward 1/2/3 to failure at A/A-1/A-2. For a downward
-  tested level L<1, play level one targeting seven tricks and label down at least
-  2-L; level zero/minus one therefore become one down at least two/three.
-  Skip illegal upward levels and report eligible counts; ordinary cross-target
-  rates are not bins of one distribution.
-  Keep all
-  contracts, repeat trials, and equivalent variants of a deal in one dataset split.
-- Compare raw DDS with a simple calibrated baseline before costly self-supervised
-  pretraining. Outcome prediction from AI-play labels is supervised learning.
-- Evaluate calibrated completion probabilities, decision utility under explicitly
-  stated success/failure payoffs, and held-out
-  player populations; document limits on claims about human play.
-- Save the encoder/model and versioned research datasets, not an exhaustive lookup
-  table of all possible deals. Downloadable correction models should preserve the
-  option of local inference; private user data is not a default training source.
+The offline work follows the [current research priorities](#current-research-priorities)
+and [drift specification](20_double_dummy_drift.md). Interactive play remains
+optional. Record player versions, budgets, trials and model provenance. Keep
+the encoder and model usable locally. Use synthetic or authorized data and
+evaluate on held-out player populations before making claims about human play.
+Compare decision utility under explicit payoffs before adopting a calibration.
+Research results alone do not change bidding rules or slam thresholds.
 
 ### P5 — Natural-language-to-Gible translation with an LLM
 
@@ -404,7 +515,7 @@ The goal is not to hard-code those systems. The goal is to make sure the runtime
 6. Broad bridge methods and small bridge tools are both Gadgets.
 7. Do not add one-off engine fields for every new bridge idea.
 8. Do not encode long dynamic auctions as giant enumerations when state, Frames, relative calls, or policy functions can express the structure.
-9. The profile author may define profile-specific state fields. A global shared vocabulary can be added later, but should not block custom systems now.
+9. Preserve profile-specific fields alongside a shared vocabulary for public disclosures. Record any information lost during conversion.
 10. Private route memory is seat-owned.
 11. Release-version changes happen only when Meow Li explicitly asks for a new version.
 12. Normal decisions use only the acting seat's permitted information. Full-deal analysis is an explicitly separate mode.

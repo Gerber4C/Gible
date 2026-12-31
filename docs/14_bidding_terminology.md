@@ -14,7 +14,15 @@ uses them when supplying agreements.
 
 | Term | Owner's definition | Scope / caution |
 | --- | --- | --- |
-| 有大牌 / an honor for this phrase | Q or higher: Q, K, A | Owner's general bidding terminology, supplied with Daqiush 2/1. J does not qualify for this phrase. This does not change ordinary HCP or K-R calculations. |
+| 有大牌 / `HasTop3(s)` | At least one of A, K or Q in suit `s`. Equivalent to `TopCount(s, 3) >= 1`. | Agreed name for the shared semantics. J alone does not qualify. Existing HCP, K–R and the default AKQJ count in `Hand.honor_count` are unchanged. |
+| `Top(n)` / `Top3` / `Top6` | The n highest ranks. Top3 contains A, K and Q; Top6 contains A, K, Q, J, T and 9. | In holding patterns `x` denotes one small card from 2 through 8. `?` allows any rank. See [patterns](21_shared_semantics.md#rank-sets-and-holding-patterns). |
+| 控制点 / `ControlPoints` | Two per ace and one per king. | Round controls, shortness and adjusted point tables are separate concepts. |
+| 叫牌级差 / `BidSteps(a,b)` | Signed bid rank of a minus bid rank of b. | 2♠ relative to 2♥ is +1, relative to 3♣ is −2. Only bids have ranks. |
+| 已过牌手 / `IsPassedHand(p)` | The seat made a classical `OpenPass` before anyone opened. | Passing over an opposing opening does not qualify. See [auction history](21_shared_semantics.md#counts-and-auction-history). |
+| 有止张 / `Has*Stopper`, `Can*Stop` | Pavlicek Guards ladder (`0.5 / 1 / 2`, capped at double stopper); strict `Has*` vs cumulative `Can*`. | Replaces `inquiry_stopper` in `std::`; `HasDoubleStopper` aliases `CanDoubleStop`. See [standard definitions](22_standard_definitions.md#5-stopper-ladder-stopperlevel-has-can). |
+| 失墩 / `ModernLTC` | Agreed Klinger-style Modern LTC table using exact half-losers (`n/2`). | Singleton `K` = `1`, `AQ...` (no `K`) = `1.5`; see [standard definitions](22_standard_definitions.md#31-modern-ltc-table-klinger-style-exact-n2). |
+| 牌型 / `Shape`, `UnorderedShape` | A single hand's lengths in ♠♥♦♣ order or sorted in descending order. | [Expand](21_shared_semantics.md#expand) enumerates all distinct ordered shapes for an unordered one. |
+| 花色分布 / `Distribution` | Lengths of one suit across North, East, South and West. | Indexed by seat. See the [length table](21_shared_semantics.md#lengths-across-suits-and-seats). |
 | M / m | A major (H or S) / a minor (C or D) | Read relative to the suit named in the current auction. |
 | oM / om | The other major / the other minor | If the reference suit is H, oM is S; if it is C, om is D. Always identify the reference suit before expanding a call. |
 | 硬点 / hard values | Many A/K, few Q/J, concentrated honors | Daqiush: qualitative definition confirmed; exact predicate not yet specified. |

@@ -1,5 +1,40 @@
 # Testing
 
+## Offline semantics kernel
+
+From `backend`, use a Python environment with pytest installed. The
+following command tests the standalone kernel without DDS, a server or
+an executable Partnership Profile.
+
+```powershell
+python -B -m pytest -q tests/test_semantics_kernel.py tests/test_semantics_primitives.py
+```
+
+- [Primitive tests](../backend/tests/test_semantics_primitives.py) cover
+  Modern LTC examples, stopper examples and monotonicity over 8,192 suit
+  holdings, bid-step antisymmetry across the 35 bids, patterns and shapes.
+- [Kernel tests](../backend/tests/test_semantics_kernel.py) cover the
+  scenarios below and read the [manual 1NT record](23_public_call_meanings.md)
+  directly from its JSON block. The example admits balanced 15, 16 and
+  17 HCP, rejects balanced 14 and 18, and rejects a 16 HCP 6322 hand.
+  It also reports missing meaning at position 2.
+
+The [A1–A6 scenarios](21_shared_semantics.md#s1-acceptance-suite)
+are design targets. Their names alone do not certify full coverage.
+
+| Scenario | Tested now | Remaining check |
+| --- | --- | --- |
+| A1 | Same-suit existential, two witnesses counted once, supplied mixed and empty lists | Derive South's narrowed view and prove a conflict from incompatible cards. |
+| A2 | Joint evaluation of a condition, its negation, their disjunction and contradiction | Construct the compatible worlds from an actual view in S4. |
+| A3 | Opening disclosure, branch-local variable and a qualifying six-card major | Resolve the intended branch across later events without losing earlier facts. |
+| A4 | Explicit priority ordering, missing event flags and opening Pass origins | Verify the full origin and priority contract across multiple events. |
+| A5 | Selected static errors, forbidden keys, a cycle and zero budget | Exercise malformed JSON objects, definition bodies, typed comparisons and scope errors. |
+| A6 | Patterns, shapes, joint tuples, selected control, K–R and Zar examples. Two manual records agree after relabeling and differ on the 16 HCP hand after a range change. | Compare manual records with real profile output. |
+
+When checking the validator, inspect the compiled predicate on deals that
+both satisfy and violate each condition. A successful validation report
+alone cannot detect a condition that the compiler ignored.
+
 ## Daqiush opening and training slice
 
 From `backend`, run:

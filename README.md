@@ -15,6 +15,13 @@ The owner's goals and technical assessment are recorded in English in
 still a product decision; keeping local execution possible is the recommended
 architecture. Cloud storage and execution should be optional.
 
+The research priority is [double-dummy drift calibration](docs/20_double_dummy_drift.md).
+The standalone [S1–S3 kernel](docs/21_shared_semantics.md#what-runs-today)
+can evaluate structured [manual call meanings](docs/23_public_call_meanings.md)
+on supplied deals. Its [tests](docs/06_testing.md#offline-semantics-kernel)
+run offline. Observer-specific inference, profile export and model training
+remain planned.
+
 An information-safe local contract-analysis baseline now samples unseen hands
 from authored public promises and reports double-dummy completion rates for
 explicitly entered target contracts. It is a review tool, not an automatic

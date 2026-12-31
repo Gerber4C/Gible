@@ -307,21 +307,36 @@ Python code or other caller-provided custom data. A comprehensive permitted-view
 interface remains future work.
 
 The Table's random-deal generator shuffles all 52 cards without auction
-constraints. There is currently no sampler that generates possible partner
-hands consistent with public bidding evidence, and no Monte Carlo contract
-evaluation or double-dummy solver integration.
+constraints. Contract analysis separately samples hypothetical deals using
+the public promises described above. The resulting DDS table gives a trick
+count per declarer and suit or no-trump. It contains no single-dummy trials.
 
-### Direction after the 2026-10-22 product update
+### Research boundary
 
-The identified `partner_hand` path has been removed from normal bidding. No
-separate oracle mode has been added. The broader seat-information boundary still
-needs explicit interfaces before multi-user practice or statistical simulation.
+The [offline semantics package](../backend/semantics/__init__.py) accepts
+manually annotated calls from both partnerships for the proposed
+[drift experiment](20_double_dummy_drift.md). Its Python entry points
+are imported from `semantics` with `backend` on the module path.
 
-Future responsibilities include permitted seat views, per-partnership profile
-bindings, public explanations for mixed-profile replay, evidence-constrained deal
-sampling, bounded continuation evaluation, and a replaceable contract evaluator
-(initially DDS, later contract-specific completion probabilities). Private memory remains seat-owned;
-full deals remain with the table/evaluation controller. See
+1. [types.py](../backend/semantics/types.py) defines its own calls, seats
+   and complete deals. [std_defs.py](../backend/semantics/std_defs.py)
+   registers standard definitions and imports the engine's `_kr_suit`.
+2. [public_record.py](../backend/semantics/public_record.py) loads a JSON
+   record, validates selected fields and compiles disclosed hand evidence
+   into one expression. Keep the imports, missing-event flags and validation
+   diagnostics with it. See [the example and limits](23_public_call_meanings.md).
+3. [ast.py](../backend/semantics/ast.py) checks and evaluates expression
+   objects on complete deals or a finite world set supplied by the caller.
+   The caller remains responsible for the observer's permitted view, the
+   event prefix and the completeness of that set.
+
+The existing analysis endpoint continues to derive evidence from a selected
+profile. There is no runtime adapter from the engine's `CallMeaning` or
+`AuctionTrace` to this offline JSON format.
+Preserve the order of all calls, including passes omitted from the replayed
+meanings, and distinguish the auction runner's automatic passes from decisions.
+Keep private memory with its owner and actual full deals inside the table
+or offline evaluation controller. See
 [Product Vision](12_product_vision.md) for the proposed boundaries and
 [Roadmap](08_roadmap_todo.md) for milestones. The local and cloud execution
 locations should share decision interfaces without making profile upload a
